@@ -251,5 +251,27 @@ class SineResult(NamedTuple):
     )
 
 
+class BVCResult(NamedTuple):
+  data_index: pd.Index
+  bvc_z: NDArray[np.float64]
+  buy_volume: NDArray[np.float64]
+  sell_volume: NDArray[np.float64]
+  bar_delta: NDArray[np.float64]
+  cumulative_delta: NDArray[np.float64]
+
+  def to_pandas(self) -> pd.DataFrame:
+    return pd.DataFrame(
+      {
+        "bvc_z": self.bvc_z,
+        "buy_volume": self.buy_volume,
+        "sell_volume": self.sell_volume,
+        "bar_delta": self.bar_delta,
+        "cumulative_delta": self.cumulative_delta,
+      },
+      index=self.data_index,
+      copy=False,
+    )
+
+
 # Combined Result Type for Moving Averages
 type MAResult = IndicatorResult | MAMAResult

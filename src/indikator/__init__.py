@@ -33,6 +33,8 @@ from indikator.atr import atr, atr_intraday, trange
 from indikator.avgprice import avgprice
 from indikator.beta import beta, beta_statistical
 from indikator.bollinger import bollinger_bands
+from indikator.bvc import bvc
+from indikator.ibs import ibs
 from indikator.bop import bop
 from indikator.cci import cci
 from indikator.cdl import (
@@ -201,6 +203,8 @@ __all__ = [
   "beta",
   "beta_statistical",
   "bollinger_bands",
+  "bvc",
+  "ibs",
   "bop",
   "cci",
   "cdl_2crows",

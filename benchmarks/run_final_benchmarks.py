@@ -50,6 +50,7 @@ with config.Overrides(skip_validation=True):
     beta,
     beta_statistical,
     bollinger_bands,
+    bvc,
     bop,
     cci,
     cdl_2crows,
@@ -130,6 +131,7 @@ with config.Overrides(skip_validation=True):
     ht_sine,
     ht_trendline,
     ht_trendmode,
+    ibs,
     kama,
     legs,
     linearreg,
@@ -495,6 +497,7 @@ def run_benchmarks() -> None:
       talib.BOP,
       lambda d: (d["np_open"], d["np_high"], d["np_low"], d["np_close"]),
     ),
+    ("BVC", bvc, lambda d: (d["high"], d["low"], d["close"], d["volume"]), None, None),
     (
       "BeltHold",
       cdl_belt_hold,
@@ -729,6 +732,7 @@ def run_benchmarks() -> None:
       talib.HT_TRENDLINE,
       lambda d: (d["np_close"],),
     ),
+    ("IBS", ibs, lambda d: (d["high"], d["low"], d["close"]), None, None),
     (
       "HangingMan",
       cdl_hanging_man,
