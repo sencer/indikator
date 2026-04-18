@@ -1,9 +1,9 @@
 """Tests for IBS (Internal Bar Strength) indicator."""
 
+from datawarden import ValidationError
 import numpy as np
 import pandas as pd
 import pytest
-from datawarden import ValidationError
 
 from indikator import ibs
 

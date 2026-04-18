@@ -28,16 +28,11 @@ class _pivots_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for pivots.
 
   Configuration:
-      method (Literal['standard.Config | standard.ConfigDict', 'fibonacci.Config | fibonacci.ConfigDict', 'woodie.Config | woodie.ConfigDict', 'camarilla.Config | camarilla.ConfigDict'])
+      method (Literal['standard', 'fibonacci', 'woodie', 'camarilla'])
       anchor (str)
   """
 
-  method: Literal[
-    "standard.Config | standard.ConfigDict",
-    "fibonacci.Config | fibonacci.ConfigDict",
-    "woodie.Config | woodie.ConfigDict",
-    "camarilla.Config | camarilla.ConfigDict",
-  ]
+  method: Literal["standard", "fibonacci", "woodie", "camarilla"]
   anchor: str
 
 class _pivots_Config(_NCMakeableModel[_pivots_Bound]):
@@ -70,32 +65,22 @@ class _pivots_Config(_NCMakeableModel[_pivots_Bound]):
     PivotPointsResult(index, levels: dict)
 
   Configuration:
-      method (Literal['standard.Config | standard.ConfigDict', 'fibonacci.Config | fibonacci.ConfigDict', 'woodie.Config | woodie.ConfigDict', 'camarilla.Config | camarilla.ConfigDict'])
+      method (Literal['standard', 'fibonacci', 'woodie', 'camarilla'])
       anchor (str)
   """
 
-  method: Literal[
-    "standard.Config | standard.ConfigDict",
-    "fibonacci.Config | fibonacci.ConfigDict",
-    "woodie.Config | woodie.ConfigDict",
-    "camarilla.Config | camarilla.ConfigDict",
-  ]
+  method: Literal["standard", "fibonacci", "woodie", "camarilla"]
   anchor: str
   def __init__(
     self,
     *,
-    method: Literal[
-      "standard.Config | standard.ConfigDict",
-      "fibonacci.Config | fibonacci.ConfigDict",
-      "woodie.Config | woodie.ConfigDict",
-      "camarilla.Config | camarilla.ConfigDict",
-    ] = ...,
+    method: Literal["standard", "fibonacci", "woodie", "camarilla"] = ...,
     anchor: str = ...,
   ) -> None: ...
   """Initialize configuration for pivots.
 
     Configuration:
-        method (Literal['standard.Config | standard.ConfigDict', 'fibonacci.Config | fibonacci.ConfigDict', 'woodie.Config | woodie.ConfigDict', 'camarilla.Config | camarilla.ConfigDict'])
+        method (Literal['standard', 'fibonacci', 'woodie', 'camarilla'])
         anchor (str)
     """
 

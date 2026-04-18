@@ -54,10 +54,10 @@ def ibs(
   Example:
     >>> result = ibs(df['high'], df['low'], df['close'])
   """
-  h = to_numpy(high)
-  l = to_numpy(low)
-  c = to_numpy(close)
+  hi = to_numpy(high)
+  lo = to_numpy(low)
+  cl = to_numpy(close)
 
-  ibs_values = compute_ibs_numba(h, l, c)
+  ibs_values = compute_ibs_numba(hi, lo, cl)
 
   return IndicatorResult(data_index=close.index, value=ibs_values, name="ibs")

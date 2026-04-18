@@ -29,13 +29,11 @@ class _legs_ConfigDict(TypedDict, total=False):
 
   Configuration:
       deviation (float)
-      method (Literal['percentage.Config | percentage.ConfigDict', 'absolute.Config | absolute.ConfigDict'])
+      method (Literal['percentage', 'absolute'])
   """
 
   deviation: float
-  method: Literal[
-    "percentage.Config | percentage.ConfigDict", "absolute.Config | absolute.ConfigDict"
-  ]
+  method: Literal["percentage", "absolute"]
 
 class _legs_Config(_NCMakeableModel[_legs_Bound]):
   """Configuration class for legs.
@@ -76,27 +74,19 @@ class _legs_Config(_NCMakeableModel[_legs_Bound]):
 
   Configuration:
       deviation (float)
-      method (Literal['percentage.Config | percentage.ConfigDict', 'absolute.Config | absolute.ConfigDict'])
+      method (Literal['percentage', 'absolute'])
   """
 
   deviation: float
-  method: Literal[
-    "percentage.Config | percentage.ConfigDict", "absolute.Config | absolute.ConfigDict"
-  ]
+  method: Literal["percentage", "absolute"]
   def __init__(
-    self,
-    *,
-    deviation: float = ...,
-    method: Literal[
-      "percentage.Config | percentage.ConfigDict",
-      "absolute.Config | absolute.ConfigDict",
-    ] = ...,
+    self, *, deviation: float = ..., method: Literal["percentage", "absolute"] = ...
   ) -> None: ...
   """Initialize configuration for legs.
 
     Configuration:
         deviation (float)
-        method (Literal['percentage.Config | percentage.ConfigDict', 'absolute.Config | absolute.ConfigDict'])
+        method (Literal['percentage', 'absolute'])
     """
 
   @override

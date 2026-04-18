@@ -65,13 +65,13 @@ def bvc(
     >>> result = bvc(df['high'], df['low'], df['close'], df['volume']).to_pandas()
   """
   # Convert to numpy for Numba
-  h = to_numpy(high)
-  l = to_numpy(low)
-  c = to_numpy(close)
-  v = to_numpy(volume)
+  hi = to_numpy(high)
+  lo = to_numpy(low)
+  cl = to_numpy(close)
+  vo = to_numpy(volume)
 
   # Calculate BVC using Numba-optimized function
-  z, buy, sell, delta, cum_delta = compute_bvc_numba(h, l, c, v)
+  z, buy, sell, delta, cum_delta = compute_bvc_numba(hi, lo, cl, vo)
 
   return BVCResult(
     data_index=close.index,

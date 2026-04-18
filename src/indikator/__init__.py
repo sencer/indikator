@@ -33,9 +33,8 @@ from indikator.atr import atr, atr_intraday, trange
 from indikator.avgprice import avgprice
 from indikator.beta import beta, beta_statistical
 from indikator.bollinger import bollinger_bands
-from indikator.bvc import bvc
-from indikator.ibs import ibs
 from indikator.bop import bop
+from indikator.bvc import bvc
 from indikator.cci import cci
 from indikator.cdl import (
   cdl_2crows,
@@ -113,6 +112,7 @@ from indikator.cycle import (
 )
 from indikator.dema import dema
 from indikator.ema import ema
+from indikator.ibs import ibs
 from indikator.kama import kama
 from indikator.legs import legs
 from indikator.linearreg import (
@@ -203,9 +203,8 @@ __all__ = [
   "beta",
   "beta_statistical",
   "bollinger_bands",
-  "bvc",
-  "ibs",
   "bop",
+  "bvc",
   "cci",
   "cdl_2crows",
   "cdl_3black_crows",
@@ -285,6 +284,7 @@ __all__ = [
   "ht_sine",
   "ht_trendline",
   "ht_trendmode",
+  "ibs",
   "kama",
   "legs",
   "linearreg",
