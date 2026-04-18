@@ -13,7 +13,7 @@ def test_atr_config_validation():
   # Create invalid data (missing required columns)
   invalid_data = pd.DataFrame({"close": [1, 2, 3]})
 
-  made_atr = atr.Config(window=14).make()
+  made_atr = atr.Config(period=14).make()
 
   with pytest.raises((ValueError, KeyError, ValidationError)):
     made_atr(invalid_data)

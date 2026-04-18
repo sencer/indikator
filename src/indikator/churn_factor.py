@@ -47,6 +47,16 @@ def churn_factor(
 
   Returns:
     IndicatorResult(index, churn)
+
+  Example:
+    >>> import pandas as pd
+    >>> data = pd.DataFrame({
+    ...     'high': [100, 102, 101, 103, 105],
+    ...     'low': [99, 101, 100, 102, 104],
+    ...     'volume': [1000, 1200, 900, 1500, 1100]
+    ... })
+    >>> result = churn_factor(data['high'], data['low'], data['volume'])
+    >>> # Churn = volume / (high - low)
   """
   # Convert to numpy
   high_arr = to_numpy(high)

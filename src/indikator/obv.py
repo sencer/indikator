@@ -44,10 +44,11 @@ def obv(
   - Simple and effective
 
   Args:
-    data: OHLCV DataFrame with 'close' and 'volume' columns
+    close: Close prices Series.
+    volume: Volume Series.
 
   Returns:
-    DataFrame with 'obv' column
+    IndicatorResult(index, obv)
 
   Raises:
     ValueError: If required columns missing or data contains NaN/Inf
@@ -56,9 +57,9 @@ def obv(
     >>> import pandas as pd
     >>> data = pd.DataFrame({
     ...     'close': [100, 102, 101, 103, 105],
-    ...     'volume': [1000, 1200, 900, 1500, 1100]
+    ...     ...
     ... })
-    >>> result = obv(data)
+    >>> result = obv(data['close'], data['volume'])
     >>> # OBV = [1000, 2200, 1300, 2800, 3900]
   """
 
