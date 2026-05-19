@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -26,7 +26,7 @@ from indikator.utils import to_numpy
 @validate
 def roc(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 10,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 10,
 ) -> IndicatorResult:
   """Calculate Rate of Change (ROC).
 
@@ -41,7 +41,7 @@ def roc(
 @validate
 def rocp(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 10,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 10,
 ) -> IndicatorResult:
   """Calculate Rate of Change Percentage (ROCP).
 
@@ -56,7 +56,7 @@ def rocp(
 @validate
 def rocr(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 10,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 10,
 ) -> IndicatorResult:
   """Calculate Rate of Change Ratio (ROCR).
 
@@ -71,7 +71,7 @@ def rocr(
 @validate
 def rocr100(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 10,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 10,
 ) -> IndicatorResult:
   """Calculate Rate of Change Ratio 100 Scale (ROCR100).
 

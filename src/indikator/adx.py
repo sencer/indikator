@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import (
@@ -27,7 +27,7 @@ def adx(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Average Directional Index (ADX).
 
@@ -67,7 +67,7 @@ def adx_with_di(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
 ) -> ADXResult:
   """Calculate Average Directional Index (ADX) with DI components.
 
@@ -114,7 +114,7 @@ def plus_dm(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 14,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Plus Directional Movement (+DM).
 
@@ -145,7 +145,7 @@ def minus_dm(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 14,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Minus Directional Movement (-DM).
 
@@ -176,7 +176,7 @@ def plus_di(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 14,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Plus Directional Indicator (+DI).
 
@@ -208,7 +208,7 @@ def minus_di(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 14,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Minus Directional Indicator (-DI).
 
@@ -240,7 +240,7 @@ def dx(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 14,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Directional Movement Index (DX).
 
@@ -271,7 +271,7 @@ def adxr(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Average Directional Movement Rating (ADXR).
 

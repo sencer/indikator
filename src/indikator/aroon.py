@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import AROONResult, IndicatorResult
@@ -23,7 +23,7 @@ from indikator.utils import to_numpy
 def aroon(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 25,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 25,
 ) -> AROONResult:
   """Calculate AROON indicator.
 
@@ -87,7 +87,7 @@ def aroon(
 def aroonosc(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 25,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 25,
 ) -> IndicatorResult:
   """Calculate Aroon Oscillator.
 

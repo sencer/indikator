@@ -13,7 +13,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Gt, Hyper, configurable
+from nonfig import Gt, Hyper, Le, MultipleOf, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -28,7 +28,7 @@ def legs(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  deviation: Hyper[float, Gt[0.0]] = 0.05,
+  deviation: Hyper[float, Gt[0.0], Suggested[Le[1.0], MultipleOf[0.01]]] = 0.05,
   method: Hyper[Literal["percentage", "absolute"]] = "percentage",
 ) -> ZigzagLegsResult:
   """Calculate ZigZag legs.

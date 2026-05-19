@@ -16,7 +16,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import (
@@ -36,7 +36,7 @@ from indikator.utils import to_numpy
 @validate
 def linearreg(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 14,
 ) -> IndicatorResult:
   """Calculate LINEARREG: linear regression value at end of window.
 
@@ -61,7 +61,7 @@ def linearreg(
 @validate
 def linearreg_intercept(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 14,
 ) -> IndicatorResult:
   """Calculate LINEARREG_INTERCEPT: y-intercept of regression line.
 
@@ -88,7 +88,7 @@ def linearreg_intercept(
 @validate
 def linearreg_angle(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 14,
 ) -> IndicatorResult:
   """Calculate LINEARREG_ANGLE: angle of regression line in degrees.
 
@@ -113,7 +113,7 @@ def linearreg_angle(
 @validate
 def linearreg_slope(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 14,
 ) -> IndicatorResult:
   """Calculate LINEARREG_SLOPE: slope of regression line.
 
@@ -140,7 +140,7 @@ def linearreg_slope(
 @validate
 def tsf(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 14,
 ) -> IndicatorResult:
   """Calculate TSF: Time Series Forecast.
 

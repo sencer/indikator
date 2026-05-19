@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Gt, Hyper, configurable
+from nonfig import Gt, Hyper, LogScale, Powers, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -25,7 +25,9 @@ def churn_factor(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   volume: Validated[pd.Series[float], Finite, NotEmpty],
-  epsilon: Hyper[float, Gt[0.0]] = DEFAULT_EPSILON,
+  epsilon: Hyper[float, Gt[0.0], Suggested[LogScale, Powers[10, -12, -6]]] = (
+    DEFAULT_EPSILON
+  ),
 ) -> IndicatorResult:
   """Calculate Churn Factor.
 

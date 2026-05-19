@@ -6,7 +6,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -19,9 +19,9 @@ from indikator.sma import sma
 @validate
 def ppo(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  fast_period: Hyper[int, Ge[2]] = 12,
-  slow_period: Hyper[int, Ge[2]] = 26,
-  matype: Hyper[int] = 0,  # 0=SMA, 1=EMA
+  fast_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 12,
+  slow_period: Hyper[int, Ge[2], Suggested[Le[365]]] = 26,
+  matype: Hyper[int, Suggested[Le[1]]] = 0,  # 0=SMA, 1=EMA
 ) -> IndicatorResult:
   """Calculate Percentage Price Oscillator (PPO).
 

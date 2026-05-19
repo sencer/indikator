@@ -1,5 +1,5 @@
 from datawarden import Finite, NotEmpty, Validated, validate
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, MultipleOf, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -11,8 +11,8 @@ from indikator.utils import to_numpy
 @validate
 def t3(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 5,
-  vfactor: Hyper[float, Ge[0.0]] = 0.7,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 5,
+  vfactor: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.7,
 ) -> IndicatorResult:
   """Calculate T3 Moving Average.
 

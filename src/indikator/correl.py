@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -23,7 +23,7 @@ from indikator.utils import to_numpy
 def correl(
   x: Validated[pd.Series[float], Finite, NotEmpty],
   y: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> IndicatorResult:
   """Calculate rolling Pearson correlation coefficient.
 

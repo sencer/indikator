@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Gt, Hyper, Le, configurable
+from nonfig import Gt, Hyper, Le, MultipleOf, Suggested, configurable
 import pandas as pd
 
 from indikator._results import MAMAResult
@@ -21,8 +21,8 @@ from indikator.utils import to_numpy
 @validate
 def mama(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  fastlimit: Hyper[float, Gt[0.0], Le[1.0]] = 0.5,
-  slowlimit: Hyper[float, Gt[0.0], Le[1.0]] = 0.05,
+  fastlimit: Hyper[float, Gt[0.0], Le[1.0], Suggested[MultipleOf[0.01]]] = 0.5,
+  slowlimit: Hyper[float, Gt[0.0], Le[1.0], Suggested[MultipleOf[0.01]]] = 0.05,
 ) -> MAMAResult:
   """Calculate MESA Adaptive Moving Average (MAMA) and FAMA.
 

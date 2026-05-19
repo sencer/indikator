@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import StochRSIResult
@@ -21,10 +21,10 @@ from indikator.utils import to_numpy
 @validate
 def stochrsi(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  rsi_period: Hyper[int, Ge[2]] = 14,
-  stoch_period: Hyper[int, Ge[2]] = 14,
-  k_period: Hyper[int, Ge[1]] = 3,
-  d_period: Hyper[int, Ge[1]] = 3,
+  rsi_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
+  stoch_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
+  k_period: Hyper[int, Ge[1], Suggested[Le[20]]] = 3,
+  d_period: Hyper[int, Ge[1], Suggested[Le[20]]] = 3,
 ) -> StochRSIResult:
   """Calculate Stochastic RSI (STOCHRSI).
 

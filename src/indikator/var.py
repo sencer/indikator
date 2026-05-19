@@ -1,7 +1,7 @@
 """VAR - Variance over period."""
 
 from datawarden import Finite, NotEmpty, Validated, validate
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, MultipleOf, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -13,8 +13,8 @@ from indikator.utils import to_numpy
 @validate
 def var(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 5,
-  nbdev: Hyper[float, Ge[0.0]] = 1.0,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 5,
+  nbdev: Hyper[float, Ge[0.0], Suggested[Le[5.0], MultipleOf[0.25]]] = 1.0,
 ) -> IndicatorResult:
   """Calculate Variance over period.
 

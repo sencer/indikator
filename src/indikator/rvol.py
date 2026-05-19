@@ -14,7 +14,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Gt, Hyper, configurable
+from nonfig import Ge, Gt, Hyper, Le, LogScale, Powers, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -30,8 +30,10 @@ __all__ = ["rvol", "rvol_intraday"]
 @validate
 def rvol(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  window: Hyper[int, Ge[2]] = 14,
-  epsilon: Hyper[float, Gt[0.0]] = DEFAULT_EPSILON,
+  window: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
+  epsilon: Hyper[float, Gt[0.0], Suggested[LogScale, Powers[10, -12, -6]]] = (
+    DEFAULT_EPSILON
+  ),
 ) -> IndicatorResult:
   """Calculate Relative Volume (RVOL) using simple moving average.
 
@@ -76,9 +78,11 @@ def rvol(
 @validate
 def rvol_intraday(
   data: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
-  lookback_days: Hyper[int] | None = None,
-  min_samples: Hyper[int, Ge[1]] = DEFAULT_MIN_SAMPLES,
-  epsilon: Hyper[float, Gt[0.0]] = DEFAULT_EPSILON,
+  lookback_days: Hyper[int, Suggested[Ge[1], Le[252]]] | None = None,
+  min_samples: Hyper[int, Ge[1], Suggested[Le[160]]] = DEFAULT_MIN_SAMPLES,
+  epsilon: Hyper[float, Gt[0.0], Suggested[LogScale, Powers[10, -12, -6]]] = (
+    DEFAULT_EPSILON
+  ),
 ) -> IndicatorResult:
   """Calculate intraday RVOL based on time-of-day historical averages.
 

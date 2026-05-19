@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Gt, Hyper, Le, configurable
+from nonfig import Gt, Hyper, Le, MultipleOf, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -22,8 +22,8 @@ from indikator.utils import to_numpy
 def sar(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
-  acceleration: Hyper[float, Gt[0.0], Le[1.0]] = 0.02,
-  maximum: Hyper[float, Gt[0.0], Le[1.0]] = 0.2,
+  acceleration: Hyper[float, Gt[0.0], Le[1.0], Suggested[MultipleOf[0.01]]] = 0.02,
+  maximum: Hyper[float, Gt[0.0], Le[1.0], Suggested[MultipleOf[0.01]]] = 0.2,
 ) -> IndicatorResult:
   """Calculate Parabolic SAR (Stop and Reverse).
 
@@ -73,12 +73,12 @@ def sarext(  # noqa: PLR0913, PLR0917
   low: Validated[pd.Series[float], Finite, NotEmpty],
   start_value: Hyper[float] = 0.0,
   offset_on_reversal: Hyper[float] = 0.0,
-  acceleration_init_long: Hyper[float] = 0.02,
-  acceleration_long: Hyper[float] = 0.02,
-  acceleration_max_long: Hyper[float] = 0.2,
-  acceleration_init_short: Hyper[float] = 0.02,
-  acceleration_short: Hyper[float] = 0.02,
-  acceleration_max_short: Hyper[float] = 0.2,
+  acceleration_init_long: Hyper[float, Suggested[MultipleOf[0.01]]] = 0.02,
+  acceleration_long: Hyper[float, Suggested[MultipleOf[0.01]]] = 0.02,
+  acceleration_max_long: Hyper[float, Suggested[MultipleOf[0.01]]] = 0.2,
+  acceleration_init_short: Hyper[float, Suggested[MultipleOf[0.01]]] = 0.02,
+  acceleration_short: Hyper[float, Suggested[MultipleOf[0.01]]] = 0.02,
+  acceleration_max_short: Hyper[float, Suggested[MultipleOf[0.01]]] = 0.2,
 ) -> IndicatorResult:
   """Calculate Parabolic SAR Extended (SAREXT).
 

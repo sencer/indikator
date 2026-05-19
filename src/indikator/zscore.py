@@ -14,7 +14,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Gt, Hyper, configurable
+from nonfig import Ge, Gt, Hyper, Le, LogScale, Powers, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -29,7 +29,7 @@ from indikator.utils import to_numpy
 @validate
 def zscore(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 20,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 20,
 ) -> IndicatorResult:
   """Calculate Z-Score (Standard Score).
 
@@ -70,9 +70,11 @@ def zscore(
 @validate
 def zscore_intraday(
   data: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
-  lookback_days: Hyper[int] | None = None,
-  min_samples: Hyper[int, Ge[2]] = DEFAULT_MIN_SAMPLES,
-  epsilon: Hyper[float, Gt[0.0]] = DEFAULT_EPSILON,
+  lookback_days: Hyper[int, Suggested[Ge[1], Le[252]]] | None = None,
+  min_samples: Hyper[int, Ge[2], Suggested[Le[160]]] = DEFAULT_MIN_SAMPLES,
+  epsilon: Hyper[float, Gt[0.0], Suggested[LogScale, Powers[10, -12, -6]]] = (
+    DEFAULT_EPSILON
+  ),
 ) -> IndicatorResult:
   """Calculate time-of-day adjusted Z-Score.
 

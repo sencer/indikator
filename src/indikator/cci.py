@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, MultipleOf, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -24,8 +24,8 @@ def cci(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 20,
-  constant: Hyper[float] = 0.015,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 20,
+  constant: Hyper[float, Suggested[MultipleOf[0.001], Le[0.1]]] = 0.015,
 ) -> IndicatorResult:
   """Calculate Commodity Channel Index (CCI).
 

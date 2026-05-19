@@ -6,7 +6,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -18,7 +18,7 @@ from indikator.utils import to_numpy
 @validate
 def mom(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 10,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 10,
 ) -> IndicatorResult:
   """Calculate Momentum (MOM).
 

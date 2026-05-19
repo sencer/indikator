@@ -13,7 +13,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, MultipleOf, Suggested, configurable
 import numpy as np
 from numpy.typing import NDArray
 import pandas as pd
@@ -214,7 +214,7 @@ def cdl_morning_star(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  penetration: Hyper[float, Ge[0.0]] = 0.3,
+  penetration: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.3,
 ) -> pd.Series:
   """Detect Morning Star pattern."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)
@@ -229,7 +229,7 @@ def cdl_evening_star(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  penetration: Hyper[float, Ge[0.0]] = 0.3,
+  penetration: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.3,
 ) -> pd.Series:
   """Detect Evening Star pattern."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)
@@ -348,7 +348,7 @@ def cdl_dark_cloud_cover(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  penetration: Hyper[float, Ge[0.0]] = 0.5,
+  penetration: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.5,
 ) -> pd.Series:
   """Detect Dark Cloud Cover."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)
@@ -584,7 +584,7 @@ def cdl_abandoned_baby(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  penetration: Hyper[float, Ge[0.0]] = 0.3,
+  penetration: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.3,
 ) -> pd.Series:
   """Detect Abandoned Baby."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)
@@ -785,7 +785,7 @@ def cdl_mat_hold(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  penetration: Hyper[float, Ge[0.0]] = 0.5,
+  penetration: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.5,
 ) -> pd.Series:
   """Detect Mat Hold pattern."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)
@@ -987,7 +987,7 @@ def cdl_morning_doji_star(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  penetration: Hyper[float, Ge[0.0]] = 0.3,
+  penetration: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.3,
 ) -> pd.Series:
   """Detect Morning Doji Star pattern."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)
@@ -1002,7 +1002,7 @@ def cdl_evening_doji_star(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  penetration: Hyper[float, Ge[0.0]] = 0.3,
+  penetration: Hyper[float, Ge[0.0], Suggested[Le[1.0], MultipleOf[0.05]]] = 0.3,
 ) -> pd.Series:
   """Detect Evening Doji Star pattern."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)

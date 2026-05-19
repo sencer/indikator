@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Gt, Hyper, configurable
+from nonfig import Ge, Gt, Hyper, Le, LogScale, Powers, Suggested, configurable
 import pandas as pd
 
 from indikator._constants import DEFAULT_EPSILON
@@ -26,8 +26,10 @@ def mfi(  # noqa: PLR0913, PLR0917
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
   volume: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
-  epsilon: Hyper[float, Gt[0.0]] = DEFAULT_EPSILON,  # noqa: ARG001
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
+  epsilon: Hyper[  # noqa: ARG001
+    float, Gt[0.0], Suggested[LogScale, Powers[10, -12, -6]]
+  ] = DEFAULT_EPSILON,
 ) -> IndicatorResult:
   """Calculate Money Flow Index (MFI).
 

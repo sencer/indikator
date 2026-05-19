@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -24,8 +24,8 @@ def adosc(  # noqa: PLR0913, PLR0917
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
   volume: Validated[pd.Series[float], Finite, NotEmpty],
-  fast_period: Hyper[int, Ge[2]] = 3,
-  slow_period: Hyper[int, Ge[2]] = 10,
+  fast_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 3,
+  slow_period: Hyper[int, Ge[2], Suggested[Le[365]]] = 10,
 ) -> IndicatorResult:
   """Calculate Accumulation/Distribution Oscillator (Chaikin Oscillator).
 

@@ -13,11 +13,15 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Hyper, configurable
+from nonfig import Hyper, Suggested, configurable
 import pandas as pd
 
 from indikator._results import PivotPointsResult
 from indikator.utils import to_numpy
+
+_DAILY_ANCHOR = "D"
+_WEEKLY_ANCHOR = "W"
+_MONTHLY_ANCHOR = "M"
 
 
 @configurable
@@ -27,7 +31,7 @@ def pivots(  # noqa: PLR0915, PLR0914
   low: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
   close: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
   method: Hyper[Literal["standard", "fibonacci", "woodie", "camarilla"]] = "standard",
-  anchor: Hyper[str] = "D",
+  anchor: Hyper[str, Suggested[(_DAILY_ANCHOR, _WEEKLY_ANCHOR, _MONTHLY_ANCHOR)]] = "D",
 ) -> PivotPointsResult:
   """Calculate Pivot Points.
 

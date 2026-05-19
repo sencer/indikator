@@ -14,7 +14,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, MultipleOf, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -28,7 +28,7 @@ def opening_range(  # noqa: PLR0914
   high: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
   low: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
   close: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
-  period_minutes: Hyper[int, Ge[1]] = 30,
+  period_minutes: Hyper[int, Ge[1], Suggested[Le[390], MultipleOf[5]]] = 30,
 ) -> OpeningRangeResult:
   """Calculate Opening Range Breakout (ORB) levels.
 

@@ -13,7 +13,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Hyper, configurable
+from nonfig import Hyper, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -30,6 +30,10 @@ from indikator.numba.vwap import (
 )
 
 PARALLEL_THRESHOLD = 5
+_DAILY_ANCHOR = "D"
+_WEEKLY_ANCHOR = "W"
+_MONTHLY_ANCHOR = "M"
+_SESSION_BARS_ANCHOR = 390
 
 
 @configurable
@@ -39,7 +43,10 @@ def vwap(
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
   volume: Validated[pd.Series[float], Finite, NotEmpty],
-  anchor: Hyper[str | pd.Timedelta | int] = "D",
+  anchor: Hyper[
+    str | pd.Timedelta | int,
+    Suggested[(_DAILY_ANCHOR, _WEEKLY_ANCHOR, _MONTHLY_ANCHOR, _SESSION_BARS_ANCHOR)],
+  ] = "D",
 ) -> IndicatorResult:
   """Calculate Volume Weighted Average Price (VWAP).
 

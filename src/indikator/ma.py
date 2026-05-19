@@ -3,7 +3,7 @@
 from typing import TYPE_CHECKING
 
 from datawarden import Finite, NotEmpty, Validated, validate
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 if TYPE_CHECKING:
@@ -35,8 +35,8 @@ MAType = {
 @validate
 def ma(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
-  matype: Hyper[int, Ge[0]] = 0,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 30,
+  matype: Hyper[int, Ge[0], Suggested[Le[8]]] = 0,
 ) -> "MAResult":
   """Universal Moving Average wrapper.
 

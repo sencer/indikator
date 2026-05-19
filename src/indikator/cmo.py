@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -22,7 +22,7 @@ from indikator.utils import to_numpy
 @validate
 def cmo(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 14,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Chande Momentum Oscillator (CMO).
 

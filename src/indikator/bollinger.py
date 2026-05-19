@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Gt, Hyper, configurable
+from nonfig import Ge, Gt, Hyper, Le, MultipleOf, Suggested, configurable
 import pandas as pd
 
 from indikator._results import BollingerBandsResult, BollingerResult
@@ -25,8 +25,8 @@ from indikator.utils import to_numpy
 @validate
 def bollinger_bands(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  window: Hyper[int, Ge[2]] = 20,
-  num_std: Hyper[float, Gt[0.0]] = 2.0,
+  window: Hyper[int, Ge[2], Suggested[Le[160]]] = 20,
+  num_std: Hyper[float, Gt[0.0], Suggested[Le[5.0], MultipleOf[0.25]]] = 2.0,
 ) -> BollingerBandsResult:
   """Calculate Bollinger Bands.
 
@@ -78,8 +78,8 @@ def bollinger_bands(
 @validate
 def bollinger_with_bandwidth(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  window: Hyper[int, Ge[2]] = 20,
-  num_std: Hyper[float, Gt[0.0]] = 2.0,
+  window: Hyper[int, Ge[2], Suggested[Le[160]]] = 20,
+  num_std: Hyper[float, Gt[0.0], Suggested[Le[5.0], MultipleOf[0.25]]] = 2.0,
 ) -> BollingerResult:
   """Calculate Bollinger Bands with bandwidth and %B metrics.
 

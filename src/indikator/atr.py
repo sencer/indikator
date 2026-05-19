@@ -19,7 +19,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -40,7 +40,7 @@ def atr(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[1]] = 14,
+  period: Hyper[int, Ge[1], Suggested[Le[160]]] = 14,
 ) -> IndicatorResult:
   """Calculate Average True Range (ATR).
 
@@ -106,8 +106,8 @@ def atr_intraday(
     Index(Datetime),
     NotEmpty,
   ],
-  lookback_days: Hyper[int] | None = None,
-  min_samples: Hyper[int, Ge[2]] = DEFAULT_MIN_SAMPLES,
+  lookback_days: Hyper[int, Suggested[Ge[1], Le[252]]] | None = None,
+  min_samples: Hyper[int, Ge[2], Suggested[Le[160]]] = DEFAULT_MIN_SAMPLES,
 ) -> IndicatorResult:
   """Calculate time-of-day adjusted ATR (intraday volatility).
 

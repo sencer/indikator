@@ -10,7 +10,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import StochResult
@@ -24,9 +24,9 @@ def stoch(  # noqa: PLR0913, PLR0917
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  k_period: Hyper[int, Ge[2]] = 14,
-  k_slowing: Hyper[int, Ge[1]] = 3,
-  d_period: Hyper[int, Ge[1]] = 3,
+  k_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
+  k_slowing: Hyper[int, Ge[1], Suggested[Le[20]]] = 3,
+  d_period: Hyper[int, Ge[1], Suggested[Le[20]]] = 3,
 ) -> StochResult:
   """Calculate Stochastic Oscillator.
 
@@ -98,8 +98,8 @@ def stochf(
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  fastk_period: Hyper[int, Ge[2]] = 5,
-  fastd_period: Hyper[int, Ge[1]] = 3,
+  fastk_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 5,
+  fastd_period: Hyper[int, Ge[1], Suggested[Le[20]]] = 3,
 ) -> StochResult:
   """Calculate Fast Stochastic Oscillator (STOCHF).
 

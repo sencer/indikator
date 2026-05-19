@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -21,9 +21,9 @@ from indikator.utils import to_numpy
 @validate
 def kama(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 10,
-  fast_period: Hyper[int, Ge[2]] = 2,
-  slow_period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 10,
+  fast_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 2,
+  slow_period: Hyper[int, Ge[2], Suggested[Le[365]]] = 30,
 ) -> IndicatorResult:
   """Calculate Kaufman Adaptive Moving Average (KAMA).
 

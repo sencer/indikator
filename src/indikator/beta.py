@@ -11,7 +11,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -27,7 +27,7 @@ from indikator.utils import to_numpy
 def beta_statistical(
   x: Validated[pd.Series[float], Finite, NotEmpty],
   y: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 5,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 5,
 ) -> IndicatorResult:
   """Calculate rolling BETA coefficient on RAW INPUTS.
 
@@ -60,7 +60,7 @@ def beta_statistical(
 def beta(
   x: Validated[pd.Series[float], Finite, NotEmpty],
   y: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 5,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 5,
 ) -> IndicatorResult:
   """Calculate rolling BETA coefficient (TA-Lib compatible).
 

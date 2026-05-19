@@ -11,7 +11,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Gt, Hyper, configurable
+from nonfig import Ge, Gt, Hyper, Le, LogScale, Powers, Suggested, configurable
 import pandas as pd
 
 from indikator._constants import DEFAULT_EPSILON
@@ -24,8 +24,10 @@ from indikator.utils import to_numpy
 @validate
 def rsi(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  window: Hyper[int, Ge[2]] = 14,
-  epsilon: Hyper[float, Gt[0.0]] = DEFAULT_EPSILON,
+  window: Hyper[int, Ge[2], Suggested[Le[160]]] = 14,
+  epsilon: Hyper[float, Gt[0.0], Suggested[LogScale, Powers[10, -12, -6]]] = (
+    DEFAULT_EPSILON
+  ),
 ) -> IndicatorResult:
   """Calculate Relative Strength Index (RSI).
 

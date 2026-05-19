@@ -13,7 +13,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import numpy as np
 import pandas as pd
 
@@ -57,9 +57,9 @@ def _get_ma_func(
 @validate
 def macd(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  fast_period: Hyper[int, Ge[2]] = 12,
-  slow_period: Hyper[int, Ge[2]] = 26,
-  signal_period: Hyper[int, Ge[2]] = 9,
+  fast_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 12,
+  slow_period: Hyper[int, Ge[2], Suggested[Le[365]]] = 26,
+  signal_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 9,
 ) -> MACDResult:
   """Calculate Moving Average Convergence Divergence (MACD).
 
@@ -121,12 +121,12 @@ def macd(
 @validate
 def macdext(  # noqa: PLR0913, PLR0917
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  fast_period: Hyper[int, Ge[2]] = 12,
-  fast_matype: Hyper[int, Ge[0]] = 0,
-  slow_period: Hyper[int, Ge[2]] = 26,
-  slow_matype: Hyper[int, Ge[0]] = 0,
-  signal_period: Hyper[int, Ge[2]] = 9,
-  signal_matype: Hyper[int, Ge[0]] = 0,
+  fast_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 12,
+  fast_matype: Hyper[int, Ge[0], Suggested[Le[8]]] = 0,
+  slow_period: Hyper[int, Ge[2], Suggested[Le[365]]] = 26,
+  slow_matype: Hyper[int, Ge[0], Suggested[Le[8]]] = 0,
+  signal_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 9,
+  signal_matype: Hyper[int, Ge[0], Suggested[Le[8]]] = 0,
 ) -> MACDResult:
   """Calculate MACD with full control over MA types.
 
@@ -168,7 +168,7 @@ def macdext(  # noqa: PLR0913, PLR0917
 @validate
 def macdfix(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  signal_period: Hyper[int, Ge[2]] = 9,
+  signal_period: Hyper[int, Ge[2], Suggested[Le[160]]] = 9,
 ) -> MACDResult:
   """Calculate MACD with fixed multipliers (0.15, 0.075)."""
   values = to_numpy(data)

@@ -6,7 +6,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator.numba.rolling import (
@@ -25,7 +25,7 @@ from indikator.utils import to_numpy
 @validate
 def min_val(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> pd.Series:
   """Rolling Minimum of a series.
 
@@ -47,7 +47,7 @@ def min_val(
 @validate
 def max_val(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> pd.Series:
   """Rolling Maximum of a series.
 
@@ -69,7 +69,7 @@ def max_val(
 @validate
 def min_index(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> pd.Series:
   """Rolling Index of Minimum value (relative to start of series).
 
@@ -93,7 +93,7 @@ def min_index(
 @validate
 def max_index(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> pd.Series:
   """Rolling Index of Maximum value (relative to start of series).
 
@@ -117,7 +117,7 @@ def max_index(
 @validate
 def sum_val(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> pd.Series:
   """Rolling Sum of a series.
 
@@ -139,7 +139,7 @@ def sum_val(
 @validate
 def minmax(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> tuple[pd.Series, pd.Series]:
   """Rolling Minimum and Maximum of a series.
 
@@ -160,7 +160,7 @@ def minmax(
 @validate
 def minmaxindex(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[160]]] = 30,
 ) -> tuple[pd.Series, pd.Series]:
   """Rolling Minimum and Maximum index of a series.
 

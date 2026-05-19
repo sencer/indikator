@@ -5,7 +5,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator.numba.mavp import compute_mavp_sma_numba
@@ -17,9 +17,9 @@ from indikator.utils import to_numpy
 def mavp(
   data: Validated[pd.Series[float], NotEmpty],
   periods: Validated[pd.Series[float], NotEmpty],
-  minperiod: Hyper[int, Ge[2]] = 2,
-  maxperiod: Hyper[int, Ge[2]] = 30,
-  matype: Hyper[int] = 0,
+  minperiod: Hyper[int, Ge[2], Suggested[Le[160]]] = 2,
+  maxperiod: Hyper[int, Ge[2], Suggested[Le[365]]] = 30,
+  matype: Hyper[int, Suggested[Le[8]]] = 0,
 ) -> pd.Series:
   """Moving Average with Variable Period.
 

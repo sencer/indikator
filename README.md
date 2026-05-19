@@ -77,6 +77,29 @@ result1 = fast_atr(high1, low1, close1).to_pandas()
 result2 = fast_atr(high2, low2, close2).to_pandas()
 ```
 
+### Suggested Search Spaces
+
+Core indicator parameters expose non-enforced search hints through `nonfig`.
+These hints are useful for optimizers without making runtime validation
+unnecessarily restrictive.
+
+```python
+from nonfig import default_search_space, flatten_config
+from indikator import bollinger_bands, macd, rsi
+
+configs = {
+    "momentum": rsi.Config(window=14),
+    "trend": macd.Config(fast_period=12, slow_period=26),
+    "volatility": bollinger_bands.Config(window=20, num_std=2.0),
+}
+
+rsi_space = default_search_space(rsi.Config)
+assert rsi_space["window"].default == 14
+
+flat = flatten_config(configs)
+assert flat["volatility__num_std"] == 2.0
+```
+
 ### Validation
 
 `indikator` ensures your data is correct before calculation. It checks for finite values, non-empty data, and required columns.

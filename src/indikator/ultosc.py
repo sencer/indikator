@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -23,9 +23,9 @@ def ultosc(  # noqa: PLR0913, PLR0917
   high: Validated[pd.Series[float], Finite, NotEmpty],
   low: Validated[pd.Series[float], Finite, NotEmpty],
   close: Validated[pd.Series[float], Finite, NotEmpty],
-  period1: Hyper[int, Ge[1]] = 7,
-  period2: Hyper[int, Ge[1]] = 14,
-  period3: Hyper[int, Ge[1]] = 28,
+  period1: Hyper[int, Ge[1], Suggested[Le[160]]] = 7,
+  period2: Hyper[int, Ge[1], Suggested[Le[160]]] = 14,
+  period3: Hyper[int, Ge[1], Suggested[Le[160]]] = 28,
 ) -> IndicatorResult:
   """Calculate Ultimate Oscillator (ULTOSC).
 

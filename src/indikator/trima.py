@@ -1,5 +1,5 @@
 from datawarden import Finite, NotEmpty, Validated, validate
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -11,7 +11,7 @@ from indikator.utils import to_numpy
 @validate
 def trima(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 30,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 30,
 ) -> IndicatorResult:
   """Calculate Triangular Moving Average (TRIMA).
 

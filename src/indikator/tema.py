@@ -9,7 +9,7 @@ from datawarden import (
   Validated,
   validate,
 )
-from nonfig import Ge, Hyper, configurable
+from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator._results import IndicatorResult
@@ -21,7 +21,7 @@ from indikator.utils import to_numpy
 @validate
 def tema(
   data: Validated[pd.Series[float], Finite, NotEmpty],
-  period: Hyper[int, Ge[2]] = 20,
+  period: Hyper[int, Ge[2], Suggested[Le[365]]] = 20,
 ) -> IndicatorResult:
   """Calculate Triple Exponential Moving Average (TEMA).
 
