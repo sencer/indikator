@@ -4,7 +4,7 @@ This module provides VWAP calculation, a key intraday benchmark used by
 institutional traders for execution quality and price reference.
 """
 
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
 from datawarden import (
   Columns,
@@ -15,12 +15,8 @@ from datawarden import (
 )
 from nonfig import Hyper, Suggested, configurable
 import numpy as np
+from numpy.typing import NDArray
 import pandas as pd
-
-from indikator.utils import to_numpy
-
-if TYPE_CHECKING:
-  from numpy.typing import NDArray
 
 from indikator._results import IndicatorResult
 from indikator.numba.vwap import (
@@ -28,12 +24,40 @@ from indikator.numba.vwap import (
   compute_vwap_numba,
   compute_vwap_parallel_numba,
 )
+from indikator.utils import to_numpy
 
 PARALLEL_THRESHOLD = 5
 _DAILY_ANCHOR = "D"
 _WEEKLY_ANCHOR = "W"
 _MONTHLY_ANCHOR = "M"
 _SESSION_BARS_ANCHOR = 390
+
+
+def _reset_indices_from_anchor(
+  index: pd.Index, anchor: str | pd.Timedelta | int, n: int
+) -> NDArray[np.int64]:
+  """Build VWAP session start indices without materializing a reset mask."""
+  if isinstance(anchor, int):
+    return np.arange(0, n, anchor, dtype=np.int64)
+
+  if not isinstance(index, pd.DatetimeIndex):
+    raise ValueError("Index must be DatetimeIndex for time-based anchor")
+
+  # Fast path for the common daily anchor. For tz-aware indexes, fall back to
+  # Pandas periods to preserve local wall-clock day semantics.
+  if anchor == _DAILY_ANCHOR and index.tz is None:
+    nanos: NDArray[np.int64] = index.to_numpy(  # pyright: ignore[reportUnknownMemberType]
+      dtype="datetime64[ns]", copy=False
+    ).view(np.int64)
+    days = nanos // (86400 * 10**9)
+    reset_mask = np.empty(n, dtype=np.bool_)
+    reset_mask[0] = True
+    reset_mask[1:] = days[1:] != days[:-1]
+    return np.flatnonzero(reset_mask).astype(np.int64)
+
+  grouper = index.to_period(anchor)  # type: ignore
+  reset_mask = np.concatenate(([True], grouper[1:] != grouper[:-1]))
+  return np.flatnonzero(reset_mask).astype(np.int64)
 
 
 @configurable
@@ -84,22 +108,8 @@ def vwap(
   # Align all inputs
   # Note: Validator ensures equal length and index alignment
 
-  # Calculate reset_mask
-  if isinstance(anchor, int):
-    # Reset every N bars
-    # Create boolean mask where index % anchor == 0
-    # Or just start with False and set True at indices
-    n = len(high)
-    reset_mask = np.zeros(n, dtype=np.bool_)
-    reset_mask[::anchor] = True
-  else:
-    # Time-based anchor
-    if not isinstance(high.index, pd.DatetimeIndex):
-      raise ValueError("Index must be DatetimeIndex for time-based anchor")
-
-    grouper = high.index.to_period(anchor)  # type: ignore
-    # Reset where group changes
-    reset_mask = np.concatenate(([True], grouper[1:] != grouper[:-1]))
+  n = len(high)
+  reset_indices = _reset_indices_from_anchor(high.index, anchor, n)
 
   # Convert to numpy for Numba
   high_arr = to_numpy(high)
@@ -107,14 +117,15 @@ def vwap(
   close_arr = to_numpy(close)
   vol_arr = to_numpy(volume)
 
-  # Calculate VWAP using Numba-optimized function
-  # If we have multiple sessions, use the parallel version for speedup
-  reset_indices = np.where(reset_mask)[0].astype(np.int64)
+  # Calculate VWAP using Numba-optimized function.
+  # If we have multiple sessions, use the parallel version for speedup.
   if len(reset_indices) > PARALLEL_THRESHOLD:  # Threshold for parallel gain
     vwap_values = compute_vwap_parallel_numba(
       high_arr, low_arr, close_arr, vol_arr, reset_indices
     )
   else:
+    reset_mask = np.zeros(n, dtype=np.bool_)
+    reset_mask[reset_indices] = True
     vwap_values = compute_vwap_numba(high_arr, low_arr, close_arr, vol_arr, reset_mask)
 
   return IndicatorResult(data_index=high.index, value=vwap_values, name="vwap")

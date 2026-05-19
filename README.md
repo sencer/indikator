@@ -115,6 +115,89 @@ except ValueError as e:
     print(f"Validation Error: {e}")
 ```
 
+## Performance Modes
+
+The default API is designed for correctness and Pandas ergonomics: inputs are
+validated, outputs are lightweight result objects, and callers can convert to
+Series/DataFrames with `.to_pandas()`. For production pipelines that already
+validate data upstream, the wrapper work can be made optional.
+
+### Trusted Pandas Pipelines
+
+Use `datawarden.config.Overrides(skip_validation=True)` when data has already
+been checked once at the boundary of your system. This keeps the normal
+result-object API but skips per-call validation.
+
+```python
+from datawarden import config
+from indikator import rsi, vwap
+
+with config.Overrides(skip_validation=True):
+    rsi_result = rsi(close, window=14)
+    vwap_result = vwap(high, low, close, volume)
+```
+
+This is usually the right choice when you still want Pandas indexes and named
+results, but you are calculating many indicators over clean data.
+
+### Raw NumPy Hot Paths
+
+For inner loops, batch research jobs, and services where you already hold
+`float64` NumPy arrays, use the raw functions. They skip validation, Pandas
+index handling, and result wrapping, and return NumPy arrays directly.
+
+```python
+import numpy as np
+from indikator import rvol_raw, vwap_raw, zscore_raw
+
+close_arr = close.to_numpy(dtype=np.float64, copy=False)
+volume_arr = volume.to_numpy(dtype=np.float64, copy=False)
+
+z = zscore_raw(close_arr, period=20)
+rv = rvol_raw(volume_arr, window=14)
+
+# VWAP raw expects session start indices. This example resets every 390 bars.
+reset_indices = np.arange(0, len(close_arr), 390, dtype=np.int64)
+vw = vwap_raw(high_arr, low_arr, close_arr, volume_arr, reset_indices)
+```
+
+Raw functions assume valid, aligned, correctly typed arrays. They are not a
+drop-in replacement for the public API at data-ingestion boundaries.
+
+### Machine Tuning
+
+Many rolling kernels use Numba parallel loops. More threads are not always
+faster: these workloads are often memory-bandwidth-bound, and thread launch
+overhead can dominate on smaller arrays.
+
+Practical starting points:
+
+| Machine / workload | Suggested starting point |
+|--------------------|--------------------------|
+| Laptop or small VM | benchmark `NUMBA_NUM_THREADS=1` and `2`; `2` is often best |
+| 4-8 core desktop | benchmark `2`, `4`, and the default |
+| Large server | benchmark representative batch sizes before raising threads broadly |
+| Small arrays (<100k rows) | prefer the default API or raw serial-friendly kernels; parallel overhead can dominate |
+| Large batches (1M+ rows) | raw functions plus measured thread settings usually give the best throughput |
+
+Set thread count before importing/running Numba kernels:
+
+```bash
+NUMBA_NUM_THREADS=2 python your_job.py
+```
+
+or in Python before hot work starts:
+
+```python
+from numba import set_num_threads
+
+set_num_threads(2)
+```
+
+Always profile on the target machine with representative data. The best setting
+depends on CPU topology, memory bandwidth, array size, and whether other work is
+running in the same process.
+
 ## Available Indicators
 
 `indikator` includes a comprehensive set of indicators, including most TA-Lib equivalents and modern intraday indicators.
