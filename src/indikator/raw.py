@@ -12,7 +12,9 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from indikator._constants import DEFAULT_EPSILON, DEFAULT_MIN_SAMPLES
+from indikator.numba.atr import compute_atr_numba
 from indikator.numba.bollinger import compute_bollinger_basic_numba
+from indikator.numba.ibs import compute_ibs_numba
 from indikator.numba.intraday import (
   compute_intraday_mean_numba,
   compute_intraday_mean_std_numba,
@@ -30,7 +32,9 @@ if TYPE_CHECKING:
   from numpy.typing import NDArray
 
 __all__ = [
+  "atr_raw",
   "bollinger_bands_raw",
+  "ibs_raw",
   "mfi_raw",
   "midprice_raw",
   "minmax_raw",
@@ -50,6 +54,25 @@ __all__ = [
 def sma_raw(data: NDArray[np.float64], period: int = 20) -> NDArray[np.float64]:
   """Calculate SMA from a trusted NumPy array."""
   return compute_sma_numba(data, period)
+
+
+def ibs_raw(
+  high: NDArray[np.float64],
+  low: NDArray[np.float64],
+  close: NDArray[np.float64],
+) -> NDArray[np.float64]:
+  """Calculate IBS from trusted NumPy arrays."""
+  return compute_ibs_numba(high, low, close)
+
+
+def atr_raw(
+  high: NDArray[np.float64],
+  low: NDArray[np.float64],
+  close: NDArray[np.float64],
+  period: int = 14,
+) -> NDArray[np.float64]:
+  """Calculate ATR from trusted NumPy arrays."""
+  return compute_atr_numba(high, low, close, period)
 
 
 def wma_raw(data: NDArray[np.float64], period: int = 20) -> NDArray[np.float64]:

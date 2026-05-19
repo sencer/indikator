@@ -4,6 +4,15 @@ from __future__ import annotations
 
 __version__ = "0.2.0"
 
+import os
+from pathlib import Path
+import tempfile
+
+if "NUMBA_CACHE_DIR" not in os.environ:
+  cache_dir = Path(tempfile.gettempdir()) / "indikator-numba-cache"
+  cache_dir.mkdir(parents=True, exist_ok=True)
+  os.environ["NUMBA_CACHE_DIR"] = str(cache_dir)
+
 # Monkeypatch pandas for runtime subscriptability (e.g. pd.Series[float])
 import pandas as pd
 
@@ -163,7 +172,9 @@ from indikator.opening_range import opening_range
 from indikator.pivots import pivots
 from indikator.ppo import ppo
 from indikator.raw import (
+  atr_raw,
   bollinger_bands_raw,
+  ibs_raw,
   mfi_raw,
   midprice_raw,
   minmax_raw,
@@ -215,6 +226,7 @@ __all__ = [
   "atan",
   "atr",
   "atr_intraday",
+  "atr_raw",
   "avgprice",
   "beta",
   "beta_statistical",
@@ -302,6 +314,7 @@ __all__ = [
   "ht_trendline",
   "ht_trendmode",
   "ibs",
+  "ibs_raw",
   "kama",
   "legs",
   "linearreg",

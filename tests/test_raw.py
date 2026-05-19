@@ -2,8 +2,12 @@ import numpy as np
 import pandas as pd
 
 from indikator import (
+  atr,
+  atr_raw,
   bollinger_bands,
   bollinger_bands_raw,
+  ibs,
+  ibs_raw,
   mfi,
   mfi_raw,
   rvol,
@@ -64,6 +68,17 @@ def test_raw_multi_output_matches_public_wrapper():
   high_arr = high.to_numpy(dtype=np.float64, copy=False)
   low_arr = low.to_numpy(dtype=np.float64, copy=False)
   close_arr = close.to_numpy(dtype=np.float64, copy=False)
+
+  np.testing.assert_allclose(
+    ibs_raw(high_arr, low_arr, close_arr),
+    ibs(high, low, close).value,
+    equal_nan=True,
+  )
+  np.testing.assert_allclose(
+    atr_raw(high_arr, low_arr, close_arr, 14),
+    atr(high, low, close, 14).value,
+    equal_nan=True,
+  )
 
   stoch_k, stoch_d = stoch_raw(high_arr, low_arr, close_arr, 14, 3, 3)
   stoch_result = stoch(high, low, close, 14, 3, 3)
