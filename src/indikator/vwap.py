@@ -24,7 +24,7 @@ from indikator.numba.vwap import (
   compute_vwap_numba,
   compute_vwap_parallel_numba,
 )
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 PARALLEL_THRESHOLD = 5
 _DAILY_ANCHOR = "D"
@@ -105,8 +105,7 @@ def vwap(
   Returns:
     IndicatorResult(index, vwap)
   """
-  # Align all inputs
-  # Note: Validator ensures equal length and index alignment
+  ensure_same_index(high, low, close, volume)
 
   n = len(high)
   reset_indices = _reset_indices_from_anchor(high.index, anchor, n)

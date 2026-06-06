@@ -130,6 +130,18 @@ def test_raw_intraday_matches_public_wrapper():
   )
 
 
+def test_time_to_key_uses_local_time_for_timezone_aware_indexes():
+  idx = pd.DatetimeIndex([
+    pd.Timestamp("2024-01-02 09:30", tz="America/New_York"),
+    pd.Timestamp("2024-06-03 09:30", tz="America/New_York"),
+  ])
+
+  expected_key = 9 * 3600 + 30 * 60
+  np.testing.assert_array_equal(
+    time_to_key(idx), np.array([expected_key, expected_key], dtype=np.int64)
+  )
+
+
 def test_raw_vwap_matches_public_wrapper_for_supplied_resets():
   high, low, close, volume = _market_data(1_000)
   high_arr = high.to_numpy(dtype=np.float64, copy=False)

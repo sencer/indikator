@@ -1,5 +1,6 @@
 """Tests for price transform indicators."""
 
+from datawarden import config
 import numpy as np
 import pandas as pd
 import pytest
@@ -56,6 +57,26 @@ class TestTypprice:
 
     expected = (high + low + close) / 3
     pd.testing.assert_series_equal(result, expected.rename("typprice"))
+
+  def test_typprice_rejects_misaligned_indexes(self):
+    """Multi-input wrappers should not silently calculate by position."""
+    high = pd.Series([110.0, 120.0, 130.0], index=[0, 1, 2])
+    low = pd.Series([90.0, 100.0, 110.0], index=[0, 2, 3])
+    close = pd.Series([100.0, 110.0, 120.0], index=[0, 1, 2])
+
+    with pytest.raises(ValueError, match="same index"):
+      typprice(high, low, close)
+
+  def test_typprice_trusted_mode_skips_index_guard(self):
+    """skip_validation=True keeps trusted hot paths free of index checks."""
+    high = pd.Series([110.0, 120.0, 130.0], index=[0, 1, 2])
+    low = pd.Series([90.0, 100.0, 110.0], index=[0, 2, 3])
+    close = pd.Series([100.0, 110.0, 120.0], index=[0, 1, 2])
+
+    with config.Overrides(skip_validation=True):
+      result = typprice(high, low, close).to_pandas()
+
+    assert len(result) == 3
 
   @pytest.mark.skipif(not HAS_TALIB, reason="TA-Lib not installed")
   def test_typprice_matches_talib(self, ohlc_data):

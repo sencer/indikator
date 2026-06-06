@@ -54,6 +54,32 @@ def test_correlation_alignment():
   # Where mismatch happens, might be NaN if rolling window affected
 
 
+def test_sector_correlation_matches_pandas_for_aligned_index():
+  """Aligned inputs should match pandas rolling corr while using the fast path."""
+  rng = np.random.default_rng(42)
+  index = pd.date_range("2024-01-01", periods=100, freq="1h")
+  stock = pd.Series(rng.normal(size=100), index=index)
+  sector = pd.Series(stock * 0.7 + rng.normal(scale=0.2, size=100), index=index)
+
+  result = sector_correlation(stock, sector, period=20).to_pandas()
+  expected = stock.rolling(window=20).corr(sector).rename("correlation")
+
+  pd.testing.assert_series_equal(result, expected)
+
+
+def test_sector_correlation_misaligned_index_matches_pandas_fallback():
+  """Sparse sector indexes should keep pandas alignment semantics."""
+  stock_dates = pd.date_range("2024-01-01", periods=6, freq="1h")
+  sector_dates = stock_dates.delete(2)
+  stock = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], index=stock_dates)
+  sector = pd.Series([1.0, 2.0, 4.0, 5.0, 6.0], index=sector_dates)
+
+  result = sector_correlation(stock, sector, period=3).to_pandas()
+  expected = stock.rolling(window=3).corr(sector).rename("correlation")
+
+  pd.testing.assert_series_equal(result, expected)
+
+
 def test_sector_correlation_poor_alignment():
   """Test sector_correlation returns default when data alignment is poor."""
   # Stock data at one set of times

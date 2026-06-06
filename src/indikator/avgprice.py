@@ -9,7 +9,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.price_transform import compute_avgprice_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -33,6 +33,8 @@ def avgprice(
   Returns:
     IndicatorResult
   """
+  ensure_same_index(open, high, low, close)
+
   o = to_numpy(open)
   h = to_numpy(high)
   low_arr = to_numpy(low)

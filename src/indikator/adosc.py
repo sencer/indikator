@@ -14,7 +14,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.ad import compute_adosc_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -58,6 +58,8 @@ def adosc(  # noqa: PLR0913, PLR0917
   Example:
     >>> result = adosc(high, low, close, volume, fast_period=3, slow_period=10)
   """
+  ensure_same_index(high, low, close, volume)
+
   h = to_numpy(high)
   low_arr = to_numpy(low)
   c = to_numpy(close)

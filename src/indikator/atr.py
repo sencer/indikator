@@ -31,7 +31,7 @@ from indikator.numba.atr import (
   compute_true_range_numba_2d,
 )
 from indikator.numba.intraday import compute_intraday_mean_numba, time_to_key
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -85,6 +85,8 @@ def atr(
   Returns:
     IndicatorResult(index, atr)
   """
+  ensure_same_index(high, low, close)
+
   # Convert to numpy for Numba
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
@@ -199,6 +201,8 @@ def trange(
   Returns:
     TRangeResult(index, trange)
   """
+  ensure_same_index(high, low, close)
+
   # Convert to numpy for Numba
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)

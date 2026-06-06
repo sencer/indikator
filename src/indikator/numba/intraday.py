@@ -125,8 +125,11 @@ def time_to_key(dt_index: pd.DatetimeIndex | NDArray[Any]) -> NDArray[np.int64]:
   """
 
   if isinstance(dt_index, pd.DatetimeIndex):
-    # Fast path: use underlying int64 nanoseconds and modulo
-    nanos = dt_index.view(np.int64)
+    # Fast path: use local wall-clock nanoseconds and modulo. For tz-aware
+    # indexes, the raw int64 values are UTC instants and would group the same
+    # exchange time into different slots across timezone/DST offsets.
+    local_index = dt_index.tz_localize(None) if dt_index.tz is not None else dt_index
+    nanos = local_index.view(np.int64)
     ns_per_day = 86400 * 10**9  # nanoseconds per day
     tod_nanos = nanos % ns_per_day
     return (tod_nanos // 10**9).astype(np.int64)

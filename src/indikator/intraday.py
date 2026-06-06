@@ -36,11 +36,9 @@ def _get_lookback_data(
 
   if lookback_days is not None:
     cutoff_date = cast("pd.Timestamp", df.index[-1] - pd.Timedelta(days=lookback_days))
-    lookback_data = df[df.index >= cutoff_date]
-  else:
-    lookback_data = df
+    df.loc[df.index < cutoff_date, "__indikator_value__"] = float("nan")
 
-  return lookback_data, dt_index
+  return df, dt_index
 
 
 @validate

@@ -21,6 +21,7 @@ import pandas as pd
 from indikator._constants import DEFAULT_EPSILON, DEFAULT_MIN_SAMPLES
 from indikator._results import IndicatorResult
 from indikator.numba.intraday import compute_intraday_mean_numba, time_to_key
+from indikator.numba.sma import compute_sma_numba
 from indikator.utils import to_numpy
 
 __all__ = ["rvol", "rvol_intraday"]
@@ -55,13 +56,8 @@ def rvol(
   Returns:
     IndicatorResult(index, rvol)
   """
-  # Calculate simple moving average of volume
-  sma_volume = data.rolling(window=window).mean()
-
-  # Calculate relative volume
-  # Get numpy arrays for calculation
   vol_arr = to_numpy(data)
-  sma_arr = to_numpy(sma_volume)
+  sma_arr = compute_sma_numba(vol_arr, window)
 
   rvol_values = np.ones_like(vol_arr)  # Default to 1.0
 

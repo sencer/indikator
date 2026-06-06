@@ -1,6 +1,7 @@
 """Tests for Opening Range Breakout."""
 
 import pandas as pd
+import pytest
 
 from indikator.opening_range import opening_range
 
@@ -45,24 +46,33 @@ def test_opening_range_basic():
   assert df["or_high"].iloc[-1] == 105.0
   assert df["or_low"].iloc[-1] == 95.0
 
-  # Breakout signal
-  # My implementation sets breakout=1 on the bar it happens?
-  # Or Status?
-  # 1 = Breakout Up.
-
-  # Check bar 40
   assert df["or_breakout"].iloc[40] == 1
 
 
-def test_opening_range_empty_period():
-  """Test opening_range empty period handling."""
-  # With dynamic session start inference, there is always an "opening range" if there is data.
-  # This test previously checked for static session start (09:30) vs data start (10:00).
-  # Skipping/Pass as functionality changed.
-  pass
+def test_opening_range_infers_each_day_start():
+  """Opening range should infer each day's first available timestamp."""
+  day1 = pd.date_range("2024-01-01 10:00", periods=4, freq="10min")
+  day2 = pd.date_range("2024-01-02 11:00", periods=4, freq="10min")
+  dates = day1.append(day2)
+
+  high = pd.Series([10.0, 15.0, 12.0, 11.0, 20.0, 18.0, 22.0, 21.0], index=dates)
+  low = pd.Series([8.0, 9.0, 7.0, 8.0, 17.0, 16.0, 15.0, 19.0], index=dates)
+  close = pd.Series([9.0, 10.0, 13.0, 16.0, 18.0, 17.0, 23.0, 20.0], index=dates)
+
+  result = opening_range(high, low, close, period_minutes=20).to_pandas()
+
+  assert result["or_high"].iloc[0] == 15.0
+  assert result["or_low"].iloc[0] == 8.0
+  assert result["or_high"].iloc[-1] == 20.0
+  assert result["or_low"].iloc[-1] == 16.0
 
 
-def test_opening_range_invalid_session_start():
-  """Test opening_range with invalid session_start format."""
-  # session_start argument was removed in favor of dynamic inference.
-  pass
+def test_opening_range_rejects_misaligned_indexes():
+  """Mismatched input indexes should fail before positional calculation."""
+  dates = pd.date_range("2024-01-01 09:30", periods=5, freq="1min")
+  high = pd.Series([10.0] * 5, index=dates)
+  low = pd.Series([9.0] * 5, index=dates.shift(1, freq="1min"))
+  close = pd.Series([9.5] * 5, index=dates)
+
+  with pytest.raises(ValueError, match="same index"):
+    opening_range(high, low, close)

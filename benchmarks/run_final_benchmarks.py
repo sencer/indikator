@@ -29,6 +29,12 @@ except ImportError:
   HAS_TALIB = False
   print("WARNING: TA-Lib not found. Skipping comparison benchmarks.")
 
+  class _MissingTalib:
+    def __getattr__(self, _name: str) -> None:
+      return None
+
+  talib = _MissingTalib()
+
 from datawarden import config
 
 print("Importing Indikator modules (validation disabled)...")
@@ -1449,4 +1455,5 @@ def run_benchmarks() -> None:
 
 
 if __name__ == "__main__":
-  run_benchmarks()
+  with config.Overrides(skip_validation=True):
+    run_benchmarks()

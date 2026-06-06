@@ -4,7 +4,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.bop import compute_bop_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -28,6 +28,8 @@ def bop(
   Returns:
       IndicatorResult: Balance of Power values
   """
+  ensure_same_index(open_, high, low, close)
+
   open_np = to_numpy(open_)
   high_np = to_numpy(high)
   low_np = to_numpy(low)

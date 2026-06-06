@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from indikator.intraday import intraday_aggregate
+from indikator.intraday import intraday_aggregate, intraday_stats
 from indikator.rvol import rvol_intraday
 
 
@@ -162,3 +162,34 @@ def test_intraday_aggregate_callable_function():
 
   # Should have values after enough samples
   assert not result.isna().all()
+
+
+def test_intraday_aggregate_lookback_preserves_input_alignment():
+  """Lookback filtering should not shorten the result array."""
+  dates = pd.date_range("2024-01-01 10:00", periods=4, freq="1D")
+  data = pd.Series([1.0, 2.0, 3.0, 4.0], index=dates)
+
+  result = intraday_aggregate(
+    data, agg_func="mean", lookback_days=2, min_samples=1
+  ).to_pandas()
+
+  assert len(result) == len(data)
+  assert result.index.equals(data.index)
+  assert np.isnan(result.iloc[0])
+  assert np.isnan(result.iloc[1])
+  assert result.iloc[2] == 2.0
+  assert result.iloc[3] == 2.5
+
+
+def test_intraday_stats_lookback_preserves_input_alignment():
+  """Mean/std lookback filtering should keep the original index."""
+  dates = pd.date_range("2024-01-01 10:00", periods=4, freq="1D")
+  data = pd.Series([1.0, 2.0, 3.0, 4.0], index=dates)
+
+  result = intraday_stats(data, lookback_days=2, min_samples=2).to_pandas()
+
+  assert len(result) == len(data)
+  assert result.index.equals(data.index)
+  assert result["mean"].isna().iloc[:3].all()
+  assert result["mean"].iloc[3] == 2.5
+  assert np.isclose(result["std"].iloc[3], np.sqrt(0.5))

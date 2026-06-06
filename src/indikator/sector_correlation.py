@@ -10,9 +10,11 @@ from datawarden import (
   validate,
 )
 from nonfig import Ge, Hyper, Le, Suggested, configurable
+import numpy as np
 import pandas as pd
 
 from indikator._results import IndicatorResult
+from indikator.numba.correlation import compute_correl_numba
 from indikator.utils import to_numpy
 
 
@@ -41,18 +43,19 @@ def sector_correlation(
   Returns:
     IndicatorResult(index, correlation)
   """
-  # Ensure alignment
-  # Using pandas operations handles alignment automatically on index
-  # This is efficient enough for correlation usually
+  stock_index = stock_data.index
+  sector_index = sector_data.index
+  if len(stock_index) == len(sector_index) and np.array_equal(
+    stock_index.to_numpy(copy=False), sector_index.to_numpy(copy=False)
+  ):
+    stock_arr = to_numpy(stock_data)
+    sector_arr = to_numpy(sector_data)
+    corr_arr = compute_correl_numba(stock_arr, sector_arr, period)
+    return IndicatorResult(data_index=stock_index, value=corr_arr, name="correlation")
 
-  # Calculate rolling correlation
-  # Note: Pandas aligns indices automatically before correlation
+  # Keep Pandas' index alignment behavior for sparse or mismatched sector data.
   corr_series = stock_data.rolling(window=period).corr(sector_data)
-
-  # Extract array
   corr_arr = to_numpy(corr_series)
-
-  # Handle potential NaNs not from window (e.g. misalignment) - kept as NaN
 
   return IndicatorResult(
     data_index=corr_series.index, value=corr_arr, name="correlation"
