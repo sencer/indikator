@@ -21,8 +21,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "basedpyright>=1.31.7",
-    "ruff",
+    "basedpyright==1.34.0",  # pinned: preview rules + unlocked CI resolve break on new releases
+    "ruff==0.14.7",  # pinned, see basedpyright above
     "gitingest",
     "poethepoet",
     "radon",
@@ -441,14 +441,14 @@ nonfig = { path = "../nonfig", editable = true }
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.34.0",
+    "basedpyright==1.34.0",
     "hypothesis>=6.0.0",
     "indikator[dev]",
     "jupyterlab>=4.5.0",
     "matplotlib>=3.10.7",
     "pytest>=9.0.1",
     "pytest-cov>=7.0.0",
-    "ruff>=0.14.6",
+    "ruff==0.14.7",
     "ta-lib>=0.6.8",
 ]
 
