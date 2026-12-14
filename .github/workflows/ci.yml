@@ -27,27 +27,17 @@ jobs:
     - name: Set up Python ${{ matrix.python-version }}
       run: uv python install ${{ matrix.python-version }}
 
-    # datawarden/nonfig 0.2.0 are not on PyPI yet: install them from GitHub master.
-    # Once they are released, drop this step and restore `--no-sources` below.
-    - name: Point sibling dependencies at GitHub
-      run: |
-        sed -i \
-          -e 's|^datawarden = { path = "../datawarden", editable = true }|datawarden = { git = "https://github.com/sencer/datawarden", branch = "master" }|' \
-          -e 's|^nonfig = { path = "../nonfig", editable = true }|nonfig = { git = "https://github.com/sencer/nonfig", branch = "master" }|' \
-          pyproject.toml
-        grep -A3 '^\[tool.uv.sources\]' pyproject.toml
-
     - name: Install dependencies
-      run: uv sync --all-extras --dev
+      run: uv sync --all-extras --dev --no-sources
 
     - name: Run linter
-      run: uv run ruff check src/ tests/
+      run: uv run --no-sources ruff check src/ tests/
 
     - name: Run type checker
-      run: uv run basedpyright src/
+      run: uv run --no-sources basedpyright src/
 
     - name: Run tests with coverage
-      run: uv run pytest --cov=src --cov-report=xml --cov-report=term-missing
+      run: uv run --no-sources pytest --cov=src --cov-report=xml --cov-report=term-missing
 
     - name: Upload coverage to Codecov (optional)
       uses: codecov/codecov-action@v5
