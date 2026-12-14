@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import Protocol, TypedDict
+from collections.abc import Mapping
+from typing import Any, Self, TypedDict
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,13 +12,26 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _obv_Bound(Protocol):
+class _obv_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _obv_Bound
+  Config = _obv_Config
+  ConfigDict = _obv_ConfigDict
+  def __new__(
+    cls,
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    volume: Validated[pd.Series[float], Finite, NotEmpty],
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self,
     close: Validated[pd.Series[float], Finite, NotEmpty],
     volume: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _obv_ConfigDict(TypedDict, total=False):
   pass
@@ -70,6 +84,8 @@ class obv:
   Type = _obv_Bound
   Config = _obv_Config
   ConfigDict = _obv_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls,
     close: Validated[pd.Series[float], Finite, NotEmpty],

@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import Protocol, TypedDict
+from collections.abc import Mapping
+from typing import Any, Self, TypedDict
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,11 +12,22 @@ import pandas as pd
 
 from indikator._results import IndicatorResult, PhasorResult, SineResult
 
-class _ht_dcperiod_Bound(Protocol):
+class _ht_dcperiod_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ht_dcperiod_Bound
+  Config = _ht_dcperiod_Config
+  ConfigDict = _ht_dcperiod_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty]
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ht_dcperiod_ConfigDict(TypedDict, total=False):
   pass
@@ -38,15 +50,28 @@ class ht_dcperiod:
   Type = _ht_dcperiod_Bound
   Config = _ht_dcperiod_Config
   ConfigDict = _ht_dcperiod_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
 
-class _ht_dcphase_Bound(Protocol):
+class _ht_dcphase_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ht_dcphase_Bound
+  Config = _ht_dcphase_Config
+  ConfigDict = _ht_dcphase_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty]
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ht_dcphase_ConfigDict(TypedDict, total=False):
   pass
@@ -69,15 +94,28 @@ class ht_dcphase:
   Type = _ht_dcphase_Bound
   Config = _ht_dcphase_Config
   ConfigDict = _ht_dcphase_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
 
-class _ht_phasor_Bound(Protocol):
+class _ht_phasor_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ht_phasor_Bound
+  Config = _ht_phasor_Config
+  ConfigDict = _ht_phasor_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty]
+  ) -> PhasorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> PhasorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ht_phasor_ConfigDict(TypedDict, total=False):
   pass
@@ -100,15 +138,28 @@ class ht_phasor:
   Type = _ht_phasor_Bound
   Config = _ht_phasor_Config
   ConfigDict = _ht_phasor_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> PhasorResult: ...
 
-class _ht_sine_Bound(Protocol):
+class _ht_sine_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ht_sine_Bound
+  Config = _ht_sine_Config
+  ConfigDict = _ht_sine_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty]
+  ) -> SineResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> SineResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ht_sine_ConfigDict(TypedDict, total=False):
   pass
@@ -133,15 +184,28 @@ class ht_sine:
   Type = _ht_sine_Bound
   Config = _ht_sine_Config
   ConfigDict = _ht_sine_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> SineResult: ...
 
-class _ht_trendmode_Bound(Protocol):
+class _ht_trendmode_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ht_trendmode_Bound
+  Config = _ht_trendmode_Config
+  ConfigDict = _ht_trendmode_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty]
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ht_trendmode_ConfigDict(TypedDict, total=False):
   pass
@@ -164,15 +228,28 @@ class ht_trendmode:
   Type = _ht_trendmode_Bound
   Config = _ht_trendmode_Config
   ConfigDict = _ht_trendmode_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
 
-class _ht_trendline_Bound(Protocol):
+class _ht_trendline_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ht_trendline_Bound
+  Config = _ht_trendline_Config
+  ConfigDict = _ht_trendline_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty]
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ht_trendline_ConfigDict(TypedDict, total=False):
   pass
@@ -195,6 +272,8 @@ class ht_trendline:
   Type = _ht_trendline_Bound
   Config = _ht_trendline_Config
   ConfigDict = _ht_trendline_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...

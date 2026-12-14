@@ -15,7 +15,7 @@ import pandas as pd
 
 from indikator._results import BVCResult
 from indikator.numba.bvc import compute_bvc_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -64,6 +64,8 @@ def bvc(
   Example:
     >>> result = bvc(df['high'], df['low'], df['close'], df['volume']).to_pandas()
   """
+  ensure_same_index(high, low, close, volume)
+
   # Convert to numpy for Numba
   hi = to_numpy(high)
   lo = to_numpy(low)

@@ -19,7 +19,7 @@ from indikator.numba.correlation import (
   compute_beta_fused_rocp_numba,
   compute_beta_numba,
 )
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -47,6 +47,7 @@ def beta_statistical(
   Returns:
     IndicatorResult(index, beta)
   """
+  ensure_same_index(x, y)
   x_arr = to_numpy(x)
   y_arr = to_numpy(y)
 
@@ -81,6 +82,7 @@ def beta(
   Returns:
     IndicatorResult(index, beta)
   """
+  ensure_same_index(x, y)
   x_arr = to_numpy(x)
   y_arr = to_numpy(y)
 

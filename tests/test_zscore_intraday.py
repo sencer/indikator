@@ -108,7 +108,7 @@ class TestZScoreIntraday:
     """Test error with non-DatetimeIndex."""
     data = pd.DataFrame({"close": [100, 200, 300]})
 
-    with pytest.raises((ValueError, ValidationError), match="Index validation failed"):
+    with pytest.raises((ValueError, ValidationError), match=r"Index\(Datetime\)"):
       zscore_intraday(data["close"])
 
   def test_empty_dataframe(self) -> None:

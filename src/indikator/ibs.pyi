@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import Protocol, TypedDict
+from collections.abc import Mapping
+from typing import Any, Self, TypedDict
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,14 +12,28 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _ibs_Bound(Protocol):
+class _ibs_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ibs_Bound
+  Config = _ibs_Config
+  ConfigDict = _ibs_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self,
     high: Validated[pd.Series[float], Finite, NotEmpty],
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ibs_ConfigDict(TypedDict, total=False):
   pass
@@ -63,6 +78,8 @@ class ibs:
   Type = _ibs_Bound
   Config = _ibs_Config
   ConfigDict = _ibs_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls,
     high: Validated[pd.Series[float], Finite, NotEmpty],

@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import Protocol, TypedDict
+from collections.abc import Mapping
+from typing import Any, Self, TypedDict
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,21 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _ad_Bound(Protocol):
+class _ad_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ad_Bound
+  Config = _ad_Config
+  ConfigDict = _ad_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    volume: Validated[pd.Series[float], Finite, NotEmpty],
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   def __call__(
     self,
     high: Validated[pd.Series[float], Finite, NotEmpty],
@@ -20,6 +34,8 @@ class _ad_Bound(Protocol):
     close: Validated[pd.Series[float], Finite, NotEmpty],
     volume: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ad_ConfigDict(TypedDict, total=False):
   pass
@@ -64,6 +80,8 @@ class ad:
   Type = _ad_Bound
   Config = _ad_Config
   ConfigDict = _ad_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   def __new__(
     cls,
     high: Validated[pd.Series[float], Finite, NotEmpty],

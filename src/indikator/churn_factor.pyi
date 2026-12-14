@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,21 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _churn_factor_Bound(Protocol):
+class _churn_factor_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _churn_factor_Bound
+  Config = _churn_factor_Config
+  ConfigDict = _churn_factor_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    volume: Validated[pd.Series[float], Finite, NotEmpty],
+    epsilon: float = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def epsilon(self) -> float: ...
   def __call__(
@@ -21,6 +35,8 @@ class _churn_factor_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     volume: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _churn_factor_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for churn_factor.
@@ -84,6 +100,8 @@ class churn_factor:
   Type = _churn_factor_Bound
   Config = _churn_factor_Config
   ConfigDict = _churn_factor_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   epsilon: ClassVar[float]
   def __new__(
     cls,

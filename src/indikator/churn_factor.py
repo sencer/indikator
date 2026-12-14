@@ -16,7 +16,7 @@ import pandas as pd
 
 from indikator._constants import DEFAULT_EPSILON
 from indikator._results import IndicatorResult
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -61,6 +61,7 @@ def churn_factor(
     >>> # Churn = volume / (high - low)
   """
   # Convert to numpy
+  ensure_same_index(high, low, volume)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   vol_arr = to_numpy(volume)

@@ -37,16 +37,21 @@ def _reset_indices_from_anchor(
   index: pd.Index, anchor: str | pd.Timedelta | int, n: int
 ) -> NDArray[np.int64]:
   """Build VWAP session start indices without materializing a reset mask."""
+  if isinstance(anchor, bool) or (isinstance(anchor, int) and anchor <= 0):
+    raise ValueError(f"Integer anchor must be a positive int, got {anchor!r}")
   if isinstance(anchor, int):
     return np.arange(0, n, anchor, dtype=np.int64)
 
   if not isinstance(index, pd.DatetimeIndex):
     raise ValueError("Index must be DatetimeIndex for time-based anchor")
 
-  # Fast path for the common daily anchor. For tz-aware indexes, fall back to
-  # Pandas periods to preserve local wall-clock day semantics.
-  if anchor == _DAILY_ANCHOR and index.tz is None:
-    nanos: NDArray[np.int64] = index.to_numpy(  # pyright: ignore[reportUnknownMemberType]
+  # Strip timezone to preserve local wall-clock session boundaries without
+  # emitting pandas' tz-drop UserWarning in to_period().
+  local_index = index.tz_localize(None) if index.tz is not None else index
+
+  # Fast path for the common daily anchor.
+  if anchor == _DAILY_ANCHOR:
+    nanos: NDArray[np.int64] = local_index.to_numpy(  # pyright: ignore[reportUnknownMemberType]
       dtype="datetime64[ns]", copy=False
     ).view(np.int64)
     days = nanos // (86400 * 10**9)
@@ -55,7 +60,7 @@ def _reset_indices_from_anchor(
     reset_mask[1:] = days[1:] != days[:-1]
     return np.flatnonzero(reset_mask).astype(np.int64)
 
-  grouper = index.to_period(anchor)  # type: ignore
+  grouper = local_index.to_period(anchor)  # type: ignore
   reset_mask = np.concatenate(([True], grouper[1:] != grouper[:-1]))
   return np.flatnonzero(reset_mask).astype(np.int64)
 
@@ -139,56 +144,55 @@ def vwap_anchored(
     Finite,
     NotEmpty,
   ],
-  anchor_index: Hyper[int] | None = None,
-  anchor_datetime: Hyper[pd.Timestamp | str] | None = None,
+  anchor_index: Hyper[int | None] = None,
+  anchor_datetime: Hyper[pd.Timestamp | str | None] = None,
 ) -> IndicatorResult:
   """Calculate Anchored VWAP from a specific point in time.
 
-    Anchored VWAP calculates VWAP starting from a specific bar forward,
-    rather than resetting at session boundaries. This is useful for:
-    - Anchoring to significant events (earnings, news, pivots)
-    - Tracking institutional positioning from specific entry points
-    - Measuring average fill price from a particular time
-    - Swing trading support/resistance from key levels
+  Anchored VWAP calculates VWAP starting from a specific bar forward,
+  rather than resetting at session boundaries. This is useful for:
+  - Anchoring to significant events (earnings, news, pivots)
+  - Tracking institutional positioning from specific entry points
+  - Measuring average fill price from a particular time
+  - Swing trading support/resistance from key levels
 
-    Common anchor points:
-    - Earnings announcements
-    - Market structure breaks (new high/low)
-    - Major news events
-    - Session open/close
-    - Previous day high/low
+  Common anchor points:
+  - Earnings announcements
+  - Market structure breaks (new high/low)
+  - Major news events
+  - Session open/close
+  - Previous day high/low
 
-    Features:
-    - Anchor by index position or datetime
-    - No session resets (continuous from anchor)
-    - Returns NaN for all bars before anchor
-    - Numba-optimized for performance
+  Features:
+  - Anchor by index position or datetime
+  - No session resets (continuous from anchor)
+  - Returns NaN for all bars before anchor
+  - Numba-optimized for performance
 
-    Args:
-      data: OHLCV DataFrame
-      anchor_index: Bar index to start VWAP calculation (0-based)
-      anchor_datetime: Datetime to start VWAP (alternative to anchor_index)
+  Args:
+    data: OHLCV DataFrame
+    anchor_index: Bar index to start VWAP calculation (0-based)
+    anchor_datetime: Datetime to start VWAP (alternative to anchor_index)
 
-    Returns:
-      DataFrame with 'vwap_anchored' and 'typical_price' columns added
+  Returns:
+    IndicatorResult(index, vwap_anchored)
 
-    Raises:
-      ValueError: If neither or both anchor parameters provided, or anchor not found
+  Raises:
+    ValueError: If neither or both anchor parameters provided, or anchor not found
 
-    Example:
-      >>> import pandas as pd
-  from indikator.utils import to_numpy
-      >>> dates = pd.date_range('2024-01-01', periods=10, freq='D')
-      >>> data = pd.DataFrame({
-      ...     'high': [102, 104, 103, 106, 108, 107, 109, 108, 110, 112],
-      ...     'low': [100, 101, 100, 103, 105, 104, 106, 105, 107, 109],
-      ...     'close': [101, 103, 102, 105, 107, 106, 108, 107, 109, 111],
-      ...     'volume': [1000]*10
-      ... }, index=dates)
-      >>> # Anchor VWAP from bar 3 (representing a breakout)
-      >>> result = vwap_anchored(data, anchor_index=3)
-      >>> # Or anchor from specific date
-      >>> result = vwap_anchored(data, anchor_datetime='2024-01-04')
+  Example:
+    >>> import pandas as pd
+    >>> dates = pd.date_range('2024-01-01', periods=10, freq='D')
+    >>> data = pd.DataFrame({
+    ...     'high': [102, 104, 103, 106, 108, 107, 109, 108, 110, 112],
+    ...     'low': [100, 101, 100, 103, 105, 104, 106, 105, 107, 109],
+    ...     'close': [101, 103, 102, 105, 107, 106, 108, 107, 109, 111],
+    ...     'volume': [1000]*10
+    ... }, index=dates)
+    >>> # Anchor VWAP from bar 3 (representing a breakout)
+    >>> result = vwap_anchored(data, anchor_index=3)
+    >>> # Or anchor from specific date
+    >>> result = vwap_anchored(data, anchor_datetime='2024-01-04')
   """
   # Validate anchor parameters
   if anchor_index is None and anchor_datetime is None:

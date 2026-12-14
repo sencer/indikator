@@ -81,7 +81,7 @@ from indikator.numba.cdl import (
   detect_xsidegap3methods_numba,
 )
 from indikator.numba.sma import compute_sma_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -971,12 +971,7 @@ def cdl_hikkake_mod(
 ) -> pd.Series:
   """Detect Modified Hikkake."""
   o, h, low_arr, c = _alloc_ohlc(open_, high, low, close)
-
-  # TA-Lib 'Near' defaults: Period=5, Factor=0.2, Type=HighLow
-  rng = h - low_arr
-  avg_near = _rolling_sma_prev(rng, 5, scale=0.2)
-
-  result = detect_hikkake_modified_numba(o, h, low_arr, c, avg_near=avg_near)
+  result = detect_hikkake_modified_numba(o, h, low_arr, c)
   return pd.Series(result, index=open_.index, name="cdl_hikkake_mod")
 
 
@@ -1056,6 +1051,7 @@ def _alloc_ohlc(
   NDArray[np.float64],
 ]:
   # Helper to reduce boilerplate
+  ensure_same_index(open_, high, low, close)
   o = to_numpy(open_)
   h = to_numpy(high)
   low_arr = to_numpy(low)

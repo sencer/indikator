@@ -20,33 +20,50 @@ BEARISH = -100
 NO_PATTERN = 0
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True, fastmath=True, parallel=True)
 def detect_doji_numba(
   open_: NDArray[np.float64],
   high: NDArray[np.float64],
   low: NDArray[np.float64],
   close: NDArray[np.float64],
 ) -> NDArray[np.int32]:
-  """Detect Doji pattern (Fused SMA)."""
+  """Detect Doji pattern (Fused SMA, chunked parallel for large inputs)."""
   n = len(close)
   out = np.zeros(n, dtype=np.int32)
   if n < 11:  # Need 10 for SMA + 1 for current
     return out
 
-  # Doji pattern: Body <= Average Range * 0.1
-  # Initial sum of total range of previous 10 candles (0..9)
-  prev_range_sum = 0.0
-  for i in range(10):
-    prev_range_sum += high[i] - low[i]
+  if n < 50_000:
+    prev_range_sum = 0.0
+    for i in range(10):
+      prev_range_sum += high[i] - low[i]
 
-  for i in range(10, n):
-    body = abs(close[i] - open_[i])
-    # Comparison using avg of previous 10
-    if body < (prev_range_sum / 10.0) * 0.1:
-      out[i] = 100
+    for i in range(10, n):
+      body = abs(close[i] - open_[i])
+      if body * 100.0 < prev_range_sum:
+        out[i] = 100
+      prev_range_sum += (high[i] - low[i]) - (high[i - 10] - low[i - 10])
+    return out
 
-    # Update sum for next bar: Add current range (i), subtract oldest range (i-10)
-    prev_range_sum += (high[i] - low[i]) - (high[i - 10] - low[i - 10])
+  num_chunks = 16
+  chunk_size = (n + num_chunks - 1) // num_chunks
+  for c in prange(num_chunks):
+    start = c * chunk_size
+    end = min(start + chunk_size, n)
+    proc_start = max(start, 10)
+    if proc_start >= end:
+      continue
+
+    prev_range_sum = 0.0
+    for k in range(proc_start - 10, proc_start):
+      prev_range_sum += high[k] - low[k]
+
+    for i in range(proc_start, end):
+      body = abs(close[i] - open_[i])
+      if body * 100.0 < prev_range_sum:
+        out[i] = 100
+      prev_range_sum += (high[i] - low[i]) - (high[i - 10] - low[i - 10])
+
   return out
 
 
@@ -1030,36 +1047,59 @@ def detect_matching_low_numba(
   return out
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True, fastmath=True, parallel=True)
 def detect_spinning_top_numba(
   open_: NDArray[np.float64],
   high: NDArray[np.float64],
   low: NDArray[np.float64],
   close: NDArray[np.float64],
 ) -> NDArray[np.int32]:
-  """Detect Spinning Top (Fused SMA)."""
+  """Detect Spinning Top (Fused SMA, chunked parallel for large inputs)."""
   n = len(close)
   out = np.zeros(n, dtype=np.int32)
   if n < 11:
     return out
 
-  body_sum_10 = 0.0
-  for i in range(10):
-    body_sum_10 += abs(close[i] - open_[i])
+  if n < 50_000:
+    body_sum_10 = 0.0
+    for i in range(10):
+      body_sum_10 += abs(close[i] - open_[i])
 
-  for i in range(10, n):
-    body_i = abs(close[i] - open_[i])
-    # avg_short[i] = mean(i-10..i-1)
-    avg_short_i = body_sum_10 / 10.0
+    for i in range(10, n):
+      o_i = open_[i]
+      c_i = close[i]
+      body_i = abs(c_i - o_i)
+      if body_i * 10.0 <= body_sum_10:
+        b_top = o_i if o_i > c_i else c_i
+        b_bot = c_i if o_i > c_i else o_i
+        if (high[i] - b_top) > body_i and (b_bot - low[i]) > body_i:
+          out[i] = 100 if c_i > o_i else -100
+      body_sum_10 += body_i - abs(close[i - 10] - open_[i - 10])
+    return out
 
-    if body_i <= avg_short_i:
-      # Upper and Lower shadows must be > body
-      up = high[i] - max(open_[i], close[i])
-      lo = min(open_[i], close[i]) - low[i]
-      if up > body_i and lo > body_i:
-        out[i] = 100 if close[i] > open_[i] else -100
+  num_chunks = 16
+  chunk_size = (n + num_chunks - 1) // num_chunks
+  for c in prange(num_chunks):
+    start = c * chunk_size
+    end = min(start + chunk_size, n)
+    proc_start = max(start, 10)
+    if proc_start >= end:
+      continue
 
-    body_sum_10 += body_i - abs(close[i - 10] - open_[i - 10])
+    body_sum_10 = 0.0
+    for k in range(proc_start - 10, proc_start):
+      body_sum_10 += abs(close[k] - open_[k])
+
+    for i in range(proc_start, end):
+      o_i = open_[i]
+      c_i = close[i]
+      body_i = abs(c_i - o_i)
+      if body_i * 10.0 <= body_sum_10:
+        b_top = o_i if o_i > c_i else c_i
+        b_bot = c_i if o_i > c_i else o_i
+        if (high[i] - b_top) > body_i and (b_bot - low[i]) > body_i:
+          out[i] = 100 if c_i > o_i else -100
+      body_sum_10 += body_i - abs(close[i - 10] - open_[i - 10])
 
   return out
 
@@ -1280,7 +1320,7 @@ def detect_tristar_numba(
   return out
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True)
 def detect_tasuki_gap_numba(
   open_: NDArray[np.float64],
   high: NDArray[np.float64],
@@ -1331,7 +1371,7 @@ def detect_tasuki_gap_numba(
   return out
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True)
 def detect_gap_side_by_side_white_numba(
   open_: NDArray[np.float64],
   high: NDArray[np.float64],
@@ -1996,36 +2036,41 @@ def detect_hikkake_numba(
   """Detect Hikkake pattern."""
   n = len(close)
   out = np.zeros(n, dtype=np.int32)
+  if n < 3:
+    return out
 
   pattern_idx = 0
   pattern_result = 0
+  h_prev2 = high[0]
+  h_prev1 = high[1]
+  l_prev2 = low[0]
+  l_prev1 = low[1]
 
   for i in range(2, n):
+    h_cur = high[i]
+    l_cur = low[i]
     # New breakout check
     if (
-      high[i - 1] < high[i - 2]
-      and low[i - 1] > low[i - 2]
+      h_prev1 < h_prev2
+      and l_prev1 > l_prev2
       and (
-        (high[i] < high[i - 1] and low[i] < low[i - 1])
-        or (high[i] > high[i - 1] and low[i] > low[i - 1])
+        (h_cur < h_prev1 and l_cur < l_prev1) or (h_cur > h_prev1 and l_cur > l_prev1)
       )
     ):
-      pattern_result = 100 if high[i] < high[i - 1] else -100
+      pattern_result = 100 if h_cur < h_prev1 else -100
       pattern_idx = i
       out[i] = pattern_result
-    else:
-      # Confirmation check
-      if pattern_idx != 0 and i <= pattern_idx + 3:
-        if (pattern_result > 0 and close[i] > high[pattern_idx - 1]) or (
-          pattern_result < 0 and close[i] < low[pattern_idx - 1]
-        ):
-          # Confirmed: return +/- 200
-          out[i] = pattern_result + (100 if pattern_result > 0 else -100)
-          pattern_idx = 0
-        else:
-          out[i] = 0
-      else:
-        out[i] = 0
+    elif pattern_idx != 0 and i <= pattern_idx + 3:
+      if (pattern_result > 0 and close[i] > high[pattern_idx - 1]) or (
+        pattern_result < 0 and close[i] < low[pattern_idx - 1]
+      ):
+        out[i] = pattern_result + (100 if pattern_result > 0 else -100)
+        pattern_idx = 0
+
+    h_prev2 = h_prev1
+    h_prev1 = h_cur
+    l_prev2 = l_prev1
+    l_prev1 = l_cur
 
   return out
 
@@ -2249,55 +2294,81 @@ def detect_ladder_bottom_numba(
   return out
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True, fastmath=True, parallel=True)
 def detect_long_line_numba(
   open_: NDArray[np.float64],
   high: NDArray[np.float64],
   low: NDArray[np.float64],
   close: NDArray[np.float64],
 ) -> NDArray[np.int32]:
-  """Detect Long Line (Fused SMA)."""
+  """Detect Long Line (Fused SMA, chunked parallel for large inputs)."""
   n = len(close)
   out = np.zeros(n, dtype=np.int32)
   if n < 11:
     return out
 
-  # Rolling sums: body_10, range_10
-  body_sum_10 = 0.0
-  range_sum_10 = 0.0
-  for i in range(10):
-    body_sum_10 += abs(close[i] - open_[i])
-    range_sum_10 += high[i] - low[i]
+  if n < 50_000:
+    body_sum_10 = 0.0
+    range_sum_10 = 0.0
+    for i in range(10):
+      body_sum_10 += abs(close[i] - open_[i])
+      range_sum_10 += high[i] - low[i]
 
-  for i in range(10, n):
-    o, c, h, l = open_[i], close[i], high[i], low[i]
-    body = abs(c - o)
-    body_top = o if o > c else c
-    body_bot = o if o < c else c
+    for i in range(10, n):
+      o = open_[i]
+      c = close[i]
+      h = high[i]
+      l = low[i]
+      body = abs(c - o)
+      avg_body = body_sum_10 * 0.1
+      avg_range = range_sum_10 * 0.1
+      if avg_body < 1e-12:
+        avg_body = body * 0.8
+        avg_range = h - l
+      if body >= avg_body:
+        body_top = o if o > c else c
+        body_bot = c if o > c else o
+        avg_shadow_short = (avg_range - avg_body) * 0.5
+        if (h - body_top) <= avg_shadow_short and (body_bot - l) <= avg_shadow_short:
+          out[i] = 100 if c > o else -100
+      body_sum_10 += body - abs(close[i - 10] - open_[i - 10])
+      range_sum_10 += (h - l) - (high[i - 10] - low[i - 10])
+    return out
 
-    # 1. Body must be Long
-    # 2. Both shadows must be Short (factor 0.5 * avg_shadow_sum_10)
-    avg_shadow_short = (range_sum_10 - body_sum_10) / 10.0 * 0.5
-    avg_body = body_sum_10 / 10.0
-    avg_range = range_sum_10 / 10.0
+  num_chunks = 16
+  chunk_size = (n + num_chunks - 1) // num_chunks
+  for ch in prange(num_chunks):
+    start = ch * chunk_size
+    end = min(start + chunk_size, n)
+    proc_start = max(start, 10)
+    if proc_start >= end:
+      continue
 
-    # Fallback for flat background
-    if avg_body < 1e-12:
-      avg_body = body * 0.8  # Assume 80% of current is "longish"
-      avg_range = h - l
+    body_sum_10 = 0.0
+    range_sum_10 = 0.0
+    for k in range(proc_start - 10, proc_start):
+      body_sum_10 += abs(close[k] - open_[k])
+      range_sum_10 += high[k] - low[k]
 
-    avg_shadow_short = (avg_range - avg_body) * 0.5
-
-    if (
-      body >= avg_body
-      and (h - body_top) <= avg_shadow_short
-      and (body_bot - l) <= avg_shadow_short
-    ):
-      out[i] = 100 if c > o else -100
-
-    # Update sums
-    body_sum_10 += abs(close[i] - open_[i]) - abs(close[i - 10] - open_[i - 10])
-    range_sum_10 += (high[i] - low[i]) - (high[i - 10] - low[i - 10])
+    for i in range(proc_start, end):
+      o = open_[i]
+      c = close[i]
+      h = high[i]
+      l = low[i]
+      body = abs(c - o)
+      avg_body = body_sum_10 * 0.1
+      avg_range = range_sum_10 * 0.1
+      if avg_body < 1e-12:
+        avg_body = body * 0.8
+        avg_range = h - l
+      if body >= avg_body:
+        body_top = o if o > c else c
+        body_bot = c if o > c else o
+        avg_shadow_short = (avg_range - avg_body) * 0.5
+        if (h - body_top) <= avg_shadow_short and (body_bot - l) <= avg_shadow_short:
+          out[i] = 100 if c > o else -100
+      body_sum_10 += body - abs(close[i - 10] - open_[i - 10])
+      range_sum_10 += (h - l) - (high[i - 10] - low[i - 10])
 
   return out
 
@@ -3426,52 +3497,58 @@ def detect_hikkake_modified_numba(
   high: NDArray[np.float64],
   low: NDArray[np.float64],
   close: NDArray[np.float64],
-  avg_near: NDArray[np.float64],
 ) -> NDArray[np.int32]:
-  """Detect Modified Hikkake."""
+  """Detect Modified Hikkake with lazy on-demand near-range computation."""
   n = len(close)
   out = np.zeros(n, dtype=np.int32)
+  if n < 8:
+    return out
 
   pattern_idx = 0
   pattern_result = 0
+  h3 = high[4]
+  h2 = high[5]
+  h1 = high[6]
+  l3 = low[4]
+  l2 = low[5]
+  l1 = low[6]
 
-  for i in range(3, n):
-    # New breakout check: double inside + breakout
-    near = avg_near[i - 2]
-    if (
-      high[i - 2] < high[i - 3]
-      and low[i - 2] > low[i - 3]
-      and high[i - 1] < high[i - 2]
-      and low[i - 1] > low[i - 2]
-      and (
-        (
-          high[i] < high[i - 1]
-          and low[i] < low[i - 1]
-          and close[i - 2] <= low[i - 2] + near
-        )
-        or (
-          high[i] > high[i - 1]
-          and low[i] > low[i - 1]
-          and close[i - 2] >= high[i - 2] - near
-        )
-      )
-    ):
-      pattern_result = 100 if high[i] < high[i - 1] else -100
-      pattern_idx = i
-      out[i] = pattern_result
-    else:
-      # Confirmation check
-      if pattern_idx != 0 and i <= pattern_idx + 3:
-        if (pattern_result > 0 and close[i] > high[pattern_idx - 1]) or (
-          pattern_result < 0 and close[i] < low[pattern_idx - 1]
+  for i in range(7, n):
+    h0 = high[i]
+    l0 = low[i]
+    matched = False
+    # Double inside bar + breakout; compute 5-bar Near lazily only on rare candidates
+    if h2 < h3 and l2 > l3 and h1 < h2 and l1 > l2:
+      if (h0 < h1 and l0 < l1) or (h0 > h1 and l0 > l1):
+        near = (
+          (high[i - 7] - low[i - 7])
+          + (high[i - 6] - low[i - 6])
+          + (high[i - 5] - low[i - 5])
+          + (high[i - 4] - low[i - 4])
+          + (high[i - 3] - low[i - 3])
+        ) * 0.04
+        c2 = close[i - 2]
+        if (h0 < h1 and l0 < l1 and c2 <= l2 + near) or (
+          h0 > h1 and l0 > l1 and c2 >= h2 - near
         ):
-          # Confirmed
-          out[i] = pattern_result + (100 if pattern_result > 0 else -100)
-          pattern_idx = 0
-        else:
-          out[i] = 0
-      else:
-        out[i] = 0
+          pattern_result = 100 if h0 < h1 else -100
+          pattern_idx = i
+          out[i] = pattern_result
+          matched = True
+
+    if not matched and pattern_idx != 0 and i <= pattern_idx + 3:
+      if (pattern_result > 0 and close[i] > high[pattern_idx - 1]) or (
+        pattern_result < 0 and close[i] < low[pattern_idx - 1]
+      ):
+        out[i] = pattern_result + (100 if pattern_result > 0 else -100)
+        pattern_idx = 0
+
+    h3 = h2
+    h2 = h1
+    h1 = h0
+    l3 = l2
+    l2 = l1
+    l1 = l0
 
   return out
 
@@ -3675,7 +3752,7 @@ def detect_three_stars_in_south_numba(
   return out
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True, fastmath=True, parallel=True)
 def detect_xsidegap3methods_numba(
   open_: NDArray[np.float64],
   high: NDArray[np.float64],
@@ -3686,38 +3763,22 @@ def detect_xsidegap3methods_numba(
   n = len(close)
   out = np.zeros(n, dtype=np.int32)
 
-  for i in range(2, n):
-    o0, c0 = open_[i - 2], close[i - 2]
-    o1, c1 = open_[i - 1], close[i - 1]
-    o2, c2 = open_[i], close[i]
+  for i in prange(2, n):
+    o0 = open_[i - 2]
+    c0 = close[i - 2]
+    o1 = open_[i - 1]
+    c1 = close[i - 1]
+    o2 = open_[i]
+    c2 = close[i]
 
-    # Upside Gap Three Methods (Bullish)
-    # TA-Lib: 1st/2nd same color, 3rd opposite. 3rd opens in 2nd, closes in 1st.
-    if (
-      c0 > o0
-      and c1 > o1
-      and c2 < o2
-      and min(o1, c1) > max(o0, c0)
-      and o2 < max(o1, c1)
-      and o2 > min(o1, c1)
-      and c2 < max(o0, c0)
-      and c2 > min(o0, c0)
-    ):
-      out[i] = 100
-      continue
-
-    # Downside Gap Three Methods (Bearish)
-    if (
-      c0 < o0
-      and c1 < o1
-      and c2 > o2
-      and max(o1, c1) < min(o0, c0)
-      and o2 < max(o1, c1)
-      and o2 > min(o1, c1)
-      and c2 < max(o0, c0)
-      and c2 > min(o0, c0)
-    ):
-      out[i] = -100
+    # Upside Gap Three Methods (Bullish): c0 > o0, c1 > o1, c2 < o2
+    if c0 > o0 and c1 > o1 and c2 < o2:
+      if o1 > c0 and o1 < o2 < c1 and o0 < c2 < c0:
+        out[i] = 100
+    # Downside Gap Three Methods (Bearish): c0 < o0, c1 < o1, c2 > o2
+    elif c0 < o0 and c1 < o1 and c2 > o2:
+      if o1 < c0 and c1 < o2 < o1 and c0 < c2 < o0:
+        out[i] = -100
 
   return out
 

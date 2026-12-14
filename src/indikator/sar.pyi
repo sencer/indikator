@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,21 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _sar_Bound(Protocol):
+class _sar_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _sar_Bound
+  Config = _sar_Config
+  ConfigDict = _sar_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    acceleration: float = ...,
+    maximum: float = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def acceleration(self) -> float: ...
   @property
@@ -22,6 +36,8 @@ class _sar_Bound(Protocol):
     high: Validated[pd.Series[float], Finite, NotEmpty],
     low: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _sar_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for sar.
@@ -92,6 +108,8 @@ class sar:
   Type = _sar_Bound
   Config = _sar_Config
   ConfigDict = _sar_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   acceleration: ClassVar[float]
   maximum: ClassVar[float]
   def __new__(
@@ -102,8 +120,27 @@ class sar:
     maximum: float = ...,
   ) -> IndicatorResult: ...
 
-class _sarext_Bound(Protocol):
+class _sarext_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _sarext_Bound
+  Config = _sarext_Config
+  ConfigDict = _sarext_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    start_value: float = ...,
+    offset_on_reversal: float = ...,
+    acceleration_init_long: float = ...,
+    acceleration_long: float = ...,
+    acceleration_max_long: float = ...,
+    acceleration_init_short: float = ...,
+    acceleration_short: float = ...,
+    acceleration_max_short: float = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def start_value(self) -> float: ...
   @property
@@ -125,6 +162,8 @@ class _sarext_Bound(Protocol):
     high: Validated[pd.Series[float], Finite, NotEmpty],
     low: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _sarext_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for sarext.
@@ -222,6 +261,8 @@ class sarext:
   Type = _sarext_Bound
   Config = _sarext_Config
   ConfigDict = _sarext_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   start_value: ClassVar[float]
   offset_on_reversal: ClassVar[float]
   acceleration_init_long: ClassVar[float]

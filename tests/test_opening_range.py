@@ -61,8 +61,12 @@ def test_opening_range_infers_each_day_start():
 
   result = opening_range(high, low, close, period_minutes=20).to_pandas()
 
-  assert result["or_high"].iloc[0] == 15.0
+  # Causal during the opening range: bar 0 only sees bar 0; bar 1 sees bars 0..1.
+  assert result["or_high"].iloc[0] == 10.0
   assert result["or_low"].iloc[0] == 8.0
+  assert result["or_high"].iloc[1] == 15.0
+  assert result["or_low"].iloc[1] == 8.0
+  assert result["or_high"].iloc[2] == 15.0
   assert result["or_high"].iloc[-1] == 20.0
   assert result["or_low"].iloc[-1] == 16.0
 

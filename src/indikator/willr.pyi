@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,21 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _willr_Bound(Protocol):
+class _willr_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _willr_Bound
+  Config = _willr_Config
+  ConfigDict = _willr_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -21,6 +35,8 @@ class _willr_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _willr_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for willr.
@@ -79,6 +95,8 @@ class willr:
   Type = _willr_Bound
   Config = _willr_Config
   ConfigDict = _willr_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,

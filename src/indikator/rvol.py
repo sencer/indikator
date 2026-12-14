@@ -20,7 +20,12 @@ import pandas as pd
 
 from indikator._constants import DEFAULT_EPSILON, DEFAULT_MIN_SAMPLES
 from indikator._results import IndicatorResult
-from indikator.numba.intraday import compute_intraday_mean_numba, time_to_key
+from indikator.numba.intraday import (
+  compute_intraday_mean_numba,
+  compute_intraday_mean_rolling_numba,
+  time_to_key,
+  timestamps_to_ns,
+)
 from indikator.numba.sma import compute_sma_numba
 from indikator.utils import to_numpy
 
@@ -74,7 +79,7 @@ def rvol(
 @validate
 def rvol_intraday(
   data: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
-  lookback_days: Hyper[int, Suggested[Ge[1], Le[252]]] | None = None,
+  lookback_days: Hyper[int | None, Suggested[Ge[1], Le[252]]] = None,
   min_samples: Hyper[int, Ge[1], Suggested[Le[160]]] = DEFAULT_MIN_SAMPLES,
   epsilon: Hyper[float, Gt[0.0], Suggested[LogScale, Powers[10, -12, -6]]] = (
     DEFAULT_EPSILON
@@ -104,19 +109,16 @@ def rvol_intraday(
 
   vol_arr = to_numpy(data)
   dt_index = cast("pd.DatetimeIndex", data.index)
-
-  # Apply lookback filter if specified
-  if lookback_days is not None:
-    cutoff_date = dt_index[-1] - pd.Timedelta(days=lookback_days)
-    mask = dt_index >= cutoff_date
-    vol_filtered = np.where(mask, vol_arr, np.nan)
-  else:
-    vol_filtered = vol_arr
-
   time_keys = time_to_key(dt_index)
 
   # Compute intraday mean using Numba kernel
-  avg_arr = compute_intraday_mean_numba(vol_filtered, time_keys, min_samples)
+  if lookback_days is not None:
+    lookback_ns = int(pd.Timedelta(days=lookback_days).value)
+    avg_arr = compute_intraday_mean_rolling_numba(
+      vol_arr, time_keys, timestamps_to_ns(dt_index), lookback_ns, min_samples
+    )
+  else:
+    avg_arr = compute_intraday_mean_numba(vol_arr, time_keys, min_samples)
 
   # Calculate RVOL with division by zero protection
   rvol_values = np.ones_like(vol_arr)

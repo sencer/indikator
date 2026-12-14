@@ -14,7 +14,7 @@
 *   🚀 **High Performance**: Critical calculations are JIT-compiled using `Numba` for near-C speeds, often outperforming TA-Lib in Python environments.
 *   🛡️ **Type-Safe & Validated**: Built with strict type checking (`basedpyright`) and runtime data validation using `datawarden`.
 *   ⚙️ **Configurable**: Flexible parameter management using `nonfig`'s hierarchical configuration system.
-*   🐼 **Pandas Integration**: Seamlessly works with pandas DataFrames and Series. All results can be converted to pandas objects with `.to_pandas()`.
+*   🐼 **Pandas Integration**: Seamlessly works with pandas DataFrames and Series. Result dataclasses can be converted to pandas objects with `.to_pandas()` (while candlestick, math-transform, `mavp`, and `minmax` helpers return `pd.Series` directly).
 *   📦 **Modern Stack**: Managed with `uv`, linted with `ruff`, and tested with `pytest`.
 
 ## Installation

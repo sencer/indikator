@@ -14,7 +14,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.ultosc import compute_ultosc_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -60,6 +60,7 @@ def ultosc(  # noqa: PLR0913, PLR0917
   Example:
     >>> result = ultosc(high, low, close, period1=7, period2=14, period3=28)
   """
+  ensure_same_index(high, low, close)
   h = to_numpy(high)
   low_np = to_numpy(low)
   c = to_numpy(close)

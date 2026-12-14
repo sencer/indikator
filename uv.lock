@@ -530,11 +530,10 @@ wheels = [
 
 [[package]]
 name = "datawarden"
-version = "0.1.2"
+version = "0.2.0"
 source = { editable = "../datawarden" }
 dependencies = [
     { name = "filelock" },
-    { name = "loguru" },
     { name = "numba" },
     { name = "numpy" },
     { name = "pandas" },
@@ -545,7 +544,7 @@ requires-dist = [
     { name = "basedpyright", marker = "extra == 'dev'", specifier = ">=1.36.2" },
     { name = "filelock", specifier = ">=3.13.0" },
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.148.11" },
-    { name = "loguru", specifier = ">=0.7.2" },
+    { name = "loguru", marker = "extra == 'dev'", specifier = ">=0.7.2" },
     { name = "numba", specifier = ">=0.57.0" },
     { name = "numpy", specifier = ">=1.20.0" },
     { name = "pandas", specifier = ">=2.0.0" },
@@ -821,8 +820,6 @@ dependencies = [
     { name = "numpy" },
     { name = "pandas" },
     { name = "pandas-stubs" },
-    { name = "python-dotenv" },
-    { name = "typing-extensions" },
 ]
 
 [package.optional-dependencies]
@@ -863,11 +860,9 @@ requires-dist = [
     { name = "pdoc", marker = "extra == 'dev'" },
     { name = "poethepoet", marker = "extra == 'dev'" },
     { name = "pre-commit", marker = "extra == 'dev'" },
-    { name = "python-dotenv" },
     { name = "radon", marker = "extra == 'dev'" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "skylos", marker = "extra == 'dev'" },
-    { name = "typing-extensions", specifier = ">=4.12" },
 ]
 provides-extras = ["dev"]
 
@@ -1667,7 +1662,7 @@ wheels = [
 
 [[package]]
 name = "nonfig"
-version = "0.1.2"
+version = "0.2.0"
 source = { editable = "../nonfig" }
 dependencies = [
     { name = "annotated-types" },

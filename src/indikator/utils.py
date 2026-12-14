@@ -24,7 +24,7 @@ def ensure_same_index(first: pd.Series[float], *rest: pd.Series[float]) -> None:
   calculations on misaligned market data. Trusted raw paths can skip it through
   datawarden's ``skip_validation`` override.
   """
-  if config.skip_validation_var.get() or not rest:
+  if config.get_config().skip_validation or not rest:
     return
 
   first_index = first.index

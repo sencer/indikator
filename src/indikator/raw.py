@@ -21,6 +21,7 @@ from indikator.numba.intraday import (
 )
 from indikator.numba.momentum import compute_mfi_numba
 from indikator.numba.rolling import compute_midprice_numba, compute_minmax_numba
+from indikator.numba.rsi import compute_rsi_numba
 from indikator.numba.sma import compute_sma_numba
 from indikator.numba.stats import compute_stddev_numba, compute_var_numba
 from indikator.numba.stoch import compute_stoch_numba
@@ -38,6 +39,7 @@ __all__ = [
   "mfi_raw",
   "midprice_raw",
   "minmax_raw",
+  "rsi_raw",
   "rvol_intraday_raw",
   "rvol_raw",
   "sma_raw",
@@ -54,6 +56,15 @@ __all__ = [
 def sma_raw(data: NDArray[np.float64], period: int = 20) -> NDArray[np.float64]:
   """Calculate SMA from a trusted NumPy array."""
   return compute_sma_numba(data, period)
+
+
+def rsi_raw(
+  data: NDArray[np.float64],
+  window: int = 14,
+  epsilon: float = DEFAULT_EPSILON,
+) -> NDArray[np.float64]:
+  """Calculate RSI from a trusted NumPy array."""
+  return compute_rsi_numba(data, window, epsilon)
 
 
 def ibs_raw(

@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,13 +12,24 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _linearreg_Bound(Protocol):
+class _linearreg_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _linearreg_Bound
+  Config = _linearreg_Config
+  ConfigDict = _linearreg_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _linearreg_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for linearreg.
@@ -62,18 +74,31 @@ class linearreg:
   Type = _linearreg_Bound
   Config = _linearreg_Config
   ConfigDict = _linearreg_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> IndicatorResult: ...
 
-class _linearreg_intercept_Bound(Protocol):
+class _linearreg_intercept_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _linearreg_intercept_Bound
+  Config = _linearreg_intercept_Config
+  ConfigDict = _linearreg_intercept_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _linearreg_intercept_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for linearreg_intercept.
@@ -118,18 +143,31 @@ class linearreg_intercept:
   Type = _linearreg_intercept_Bound
   Config = _linearreg_intercept_Config
   ConfigDict = _linearreg_intercept_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> IndicatorResult: ...
 
-class _linearreg_angle_Bound(Protocol):
+class _linearreg_angle_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _linearreg_angle_Bound
+  Config = _linearreg_angle_Config
+  ConfigDict = _linearreg_angle_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _linearreg_angle_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for linearreg_angle.
@@ -174,18 +212,31 @@ class linearreg_angle:
   Type = _linearreg_angle_Bound
   Config = _linearreg_angle_Config
   ConfigDict = _linearreg_angle_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> IndicatorResult: ...
 
-class _linearreg_slope_Bound(Protocol):
+class _linearreg_slope_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _linearreg_slope_Bound
+  Config = _linearreg_slope_Config
+  ConfigDict = _linearreg_slope_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _linearreg_slope_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for linearreg_slope.
@@ -232,18 +283,31 @@ class linearreg_slope:
   Type = _linearreg_slope_Bound
   Config = _linearreg_slope_Config
   ConfigDict = _linearreg_slope_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> IndicatorResult: ...
 
-class _tsf_Bound(Protocol):
+class _tsf_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _tsf_Bound
+  Config = _tsf_Config
+  ConfigDict = _tsf_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _tsf_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for tsf.
@@ -290,6 +354,8 @@ class tsf:
   Type = _tsf_Bound
   Config = _tsf_Config
   ConfigDict = _tsf_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...

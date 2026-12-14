@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Datetime, Finite, Index, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,21 @@ import pandas as pd
 
 from indikator._results import OpeningRangeResult
 
-class _opening_range_Bound(Protocol):
+class _opening_range_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _opening_range_Bound
+  Config = _opening_range_Config
+  ConfigDict = _opening_range_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
+    low: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
+    close: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
+    period_minutes: int = ...,
+  ) -> OpeningRangeResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period_minutes(self) -> int: ...
   def __call__(
@@ -21,6 +35,8 @@ class _opening_range_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
     close: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
   ) -> OpeningRangeResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _opening_range_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for opening_range.
@@ -73,6 +89,8 @@ class opening_range:
   Type = _opening_range_Bound
   Config = _opening_range_Config
   ConfigDict = _opening_range_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period_minutes: ClassVar[int]
   def __new__(
     cls,

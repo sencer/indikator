@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Literal, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Literal, Self, TypedDict, override
 
 from datawarden import Datetime, Finite, Index, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,22 @@ import pandas as pd
 
 from indikator._results import PivotPointsResult
 
-class _pivots_Bound(Protocol):
+class _pivots_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _pivots_Bound
+  Config = _pivots_Config
+  ConfigDict = _pivots_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
+    low: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
+    close: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
+    method: Literal["standard", "fibonacci", "woodie", "camarilla"] = ...,
+    anchor: str = ...,
+  ) -> PivotPointsResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def method(self) -> Literal["standard", "fibonacci", "woodie", "camarilla"]: ...
   @property
@@ -23,6 +38,8 @@ class _pivots_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
     close: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
   ) -> PivotPointsResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _pivots_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for pivots.
@@ -91,6 +108,8 @@ class pivots:
   Type = _pivots_Bound
   Config = _pivots_Config
   ConfigDict = _pivots_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   method: ClassVar[Literal["standard", "fibonacci", "woodie", "camarilla"]]
   anchor: ClassVar[str]
   def __new__(

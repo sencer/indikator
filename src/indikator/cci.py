@@ -15,7 +15,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.momentum import compute_cci_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -63,6 +63,7 @@ def cci(
     IndicatorResult(index, cci)
   """
   # Convert to numpy for Numba
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)

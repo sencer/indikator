@@ -73,7 +73,8 @@ def compute_t3_numba(
   sum6 = 0.0
   e6 = 0.0
 
-  for i in range(n):
+  # Warmup phase: first warmup + 1 elements (indices 0..warmup) initialize all 6 EMAs
+  for i in range(warmup + 1):
     p = prices[i]
 
     # --- EMA 1 ---
@@ -165,5 +166,15 @@ def compute_t3_numba(
       else:
         e6 = alpha * e5 + one_minus_alpha * e6
         out[i] = c1 * e6 + c2 * e5 + c3 * e4 + c4 * e3
+
+  # Steady-state branch-free hot loop
+  for i in range(warmup + 1, n):
+    e1 = alpha * prices[i] + one_minus_alpha * e1
+    e2 = alpha * e1 + one_minus_alpha * e2
+    e3 = alpha * e2 + one_minus_alpha * e3
+    e4 = alpha * e3 + one_minus_alpha * e4
+    e5 = alpha * e4 + one_minus_alpha * e5
+    e6 = alpha * e5 + one_minus_alpha * e6
+    out[i] = c1 * e6 + c2 * e5 + c3 * e4 + c4 * e3
 
   return out

@@ -165,7 +165,7 @@ def test_intraday_aggregate_callable_function():
 
 
 def test_intraday_aggregate_lookback_preserves_input_alignment():
-  """Lookback filtering should not shorten the result array."""
+  """Causal rolling lookback should preserve alignment and exclude older days."""
   dates = pd.date_range("2024-01-01 10:00", periods=4, freq="1D")
   data = pd.Series([1.0, 2.0, 3.0, 4.0], index=dates)
 
@@ -176,13 +176,13 @@ def test_intraday_aggregate_lookback_preserves_input_alignment():
   assert len(result) == len(data)
   assert result.index.equals(data.index)
   assert np.isnan(result.iloc[0])
-  assert np.isnan(result.iloc[1])
-  assert result.iloc[2] == 2.0
+  assert result.iloc[1] == 1.0
+  assert result.iloc[2] == 1.5
   assert result.iloc[3] == 2.5
 
 
 def test_intraday_stats_lookback_preserves_input_alignment():
-  """Mean/std lookback filtering should keep the original index."""
+  """Causal rolling mean/std lookback should keep the original index."""
   dates = pd.date_range("2024-01-01 10:00", periods=4, freq="1D")
   data = pd.Series([1.0, 2.0, 3.0, 4.0], index=dates)
 
@@ -190,6 +190,7 @@ def test_intraday_stats_lookback_preserves_input_alignment():
 
   assert len(result) == len(data)
   assert result.index.equals(data.index)
-  assert result["mean"].isna().iloc[:3].all()
+  assert result["mean"].isna().iloc[:2].all()
+  assert result["mean"].iloc[2] == 1.5
   assert result["mean"].iloc[3] == 2.5
   assert np.isclose(result["std"].iloc[3], np.sqrt(0.5))

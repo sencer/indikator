@@ -11,10 +11,8 @@ license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "python-dotenv",
-    "typing-extensions>=4.12",
-    "datawarden>=0.1.0",
-    "nonfig>=0.1.0",
+    "datawarden>=0.2.0",
+    "nonfig>=0.2.0",
     "numpy>=2.3.5",
     "numba>=0.62.1",
     "pandas>=2.3.3",
@@ -163,6 +161,7 @@ max-complexity = 10  # Maximum cyclomatic complexity
     "N801",    # Ignore CapWords for stubs
     "Q000",    # Ignore quote style in stubs (auto-generated)
     "F821",    # Ignore undefined name in stubs (relying on implicit imports for now if necessary, though we fix them)
+    "ANN401",  # Allow Any in auto-generated nonfig 0.2.0 stubs (__class_getitem__, keywords)
 ]
 "src/indikator/*.py" = [
     "TCH002",  # Move third-party import into a type-checking block

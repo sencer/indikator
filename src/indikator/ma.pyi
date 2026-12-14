@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import TYPE_CHECKING, ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -14,8 +15,20 @@ if TYPE_CHECKING:
 
 MAType: ...
 
-class _ma_Bound(Protocol):
+class _ma_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ma_Bound
+  Config = _ma_Config
+  ConfigDict = _ma_ConfigDict
+  def __new__(
+    cls,
+    data: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+    matype: int = ...,
+  ) -> MAResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   @property
@@ -23,6 +36,8 @@ class _ma_Bound(Protocol):
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> MAResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ma_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for ma.
@@ -70,6 +85,8 @@ class ma:
   Type = _ma_Bound
   Config = _ma_Config
   ConfigDict = _ma_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   matype: ClassVar[int]
   def __new__(

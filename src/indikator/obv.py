@@ -16,6 +16,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.obv import compute_obv_numba
+from indikator.utils import ensure_same_index
 
 
 @configurable
@@ -64,6 +65,7 @@ def obv(
   """
 
   # Convert to numpy arrays for Numba
+  ensure_same_index(close, volume)
   closes = np.asarray(close.values, dtype=np.float64)
   volumes = np.asarray(volume.values, dtype=np.float64)
 

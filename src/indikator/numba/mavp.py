@@ -90,7 +90,7 @@ def compute_mavp_sma_numba(
   return out
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True)
 def compute_mavp_general_numba(
   data: NDArray[np.float64],
   periods: NDArray[np.float64],
@@ -100,7 +100,7 @@ def compute_mavp_general_numba(
 ) -> NDArray[np.float64]:
   """General MAVP calculation for recursive and window-based types."""
   n = len(data)
-  out = np.empty(n, dtype=np.float64)
+  out = np.full(n, np.nan, dtype=np.float64)
 
   if matype == 1:  # EMA
     # Variable Alpha EMA: y_t = alpha_t * x_t + (1 - alpha_t) * y_{t-1}

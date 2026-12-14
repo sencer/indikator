@@ -3,14 +3,29 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
 import pandas as pd
 
-class _mavp_Bound(Protocol):
+class _mavp_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _mavp_Bound
+  Config = _mavp_Config
+  ConfigDict = _mavp_ConfigDict
+  def __new__(
+    cls,
+    data: Validated[pd.Series[float], NotEmpty],
+    periods: Validated[pd.Series[float], NotEmpty],
+    minperiod: int = ...,
+    maxperiod: int = ...,
+    matype: int = ...,
+  ) -> pd.Series: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def minperiod(self) -> int: ...
   @property
@@ -22,6 +37,8 @@ class _mavp_Bound(Protocol):
     data: Validated[pd.Series[float], NotEmpty],
     periods: Validated[pd.Series[float], NotEmpty],
   ) -> pd.Series: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _mavp_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for mavp.
@@ -82,6 +99,8 @@ class mavp:
   Type = _mavp_Bound
   Config = _mavp_Config
   ConfigDict = _mavp_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   minperiod: ClassVar[int]
   maxperiod: ClassVar[int]
   matype: ClassVar[int]

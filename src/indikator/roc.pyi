@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,13 +12,24 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _roc_Bound(Protocol):
+class _roc_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _roc_Bound
+  Config = _roc_Config
+  ConfigDict = _roc_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _roc_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for roc.
@@ -54,18 +66,31 @@ class roc:
   Type = _roc_Bound
   Config = _roc_Config
   ConfigDict = _roc_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> IndicatorResult: ...
 
-class _rocp_Bound(Protocol):
+class _rocp_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _rocp_Bound
+  Config = _rocp_Config
+  ConfigDict = _rocp_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _rocp_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for rocp.
@@ -102,18 +127,31 @@ class rocp:
   Type = _rocp_Bound
   Config = _rocp_Config
   ConfigDict = _rocp_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> IndicatorResult: ...
 
-class _rocr_Bound(Protocol):
+class _rocr_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _rocr_Bound
+  Config = _rocr_Config
+  ConfigDict = _rocr_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _rocr_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for rocr.
@@ -150,18 +188,31 @@ class rocr:
   Type = _rocr_Bound
   Config = _rocr_Config
   ConfigDict = _rocr_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> IndicatorResult: ...
 
-class _rocr100_Bound(Protocol):
+class _rocr100_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _rocr100_Bound
+  Config = _rocr100_Config
+  ConfigDict = _rocr100_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _rocr100_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for rocr100.
@@ -198,6 +249,8 @@ class rocr100:
   Type = _rocr100_Bound
   Config = _rocr100_Config
   ConfigDict = _rocr100_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...

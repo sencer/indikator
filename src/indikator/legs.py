@@ -19,7 +19,7 @@ import pandas as pd
 
 from indikator._results import ZigzagLegsResult
 from indikator.numba.legs import compute_zigzag_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -68,6 +68,7 @@ def legs(
   # We use valid data but need to ensure types for Numba
   # Convert to numpy arrays for Numba
   # Use high/low for standard Zigzag
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)

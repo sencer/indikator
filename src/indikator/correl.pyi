@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,20 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _correl_Bound(Protocol):
+class _correl_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _correl_Bound
+  Config = _correl_Config
+  ConfigDict = _correl_ConfigDict
+  def __new__(
+    cls,
+    x: Validated[pd.Series[float], Finite, NotEmpty],
+    y: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -20,6 +33,8 @@ class _correl_Bound(Protocol):
     x: Validated[pd.Series[float], Finite, NotEmpty],
     y: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _correl_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for correl.
@@ -72,6 +87,8 @@ class correl:
   Type = _correl_Bound
   Config = _correl_Config
   ConfigDict = _correl_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,

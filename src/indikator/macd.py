@@ -63,40 +63,39 @@ def macd(
 ) -> MACDResult:
   """Calculate Moving Average Convergence Divergence (MACD).
 
-    MACD is a trend-following momentum indicator that shows the relationship
-    between two moving averages of a security's price.
+  MACD is a trend-following momentum indicator that shows the relationship
+  between two moving averages of a security's price.
 
-    Formula:
-    MACD Line = EMA(fast_period) - EMA(slow_period)
-    Signal Line = EMA(MACD Line, signal_period)
-    Histogram = MACD Line - Signal Line
+  Formula:
+  MACD Line = EMA(fast_period) - EMA(slow_period)
+  Signal Line = EMA(MACD Line, signal_period)
+  Histogram = MACD Line - Signal Line
 
-    Interpretation:
-    - MACD crossing above Signal: Bullish
-    - MACD crossing below Signal: Bearish
-    - MACD > 0: Fast MA > Slow MA (Uptrend)
-    - MACD < 0: Fast MA < Slow MA (Downtrend)
-    - Histogram widening: Trend strengthening
-    - Histogram narrowing: Trend weakening
+  Interpretation:
+  - MACD crossing above Signal: Bullish
+  - MACD crossing below Signal: Bearish
+  - MACD > 0: Fast MA > Slow MA (Uptrend)
+  - MACD < 0: Fast MA < Slow MA (Downtrend)
+  - Histogram widening: Trend strengthening
+  - Histogram narrowing: Trend weakening
 
-    Args:
-      data: Input Series.
-      fast_period: Fast EMA period (default: 12)
-      slow_period: Slow EMA period (default: 26)
-      signal_period: Signal line EMA period (default: 9)
+  Args:
+    data: Input Series.
+    fast_period: Fast EMA period (default: 12)
+    slow_period: Slow EMA period (default: 26)
+    signal_period: Signal line EMA period (default: 9)
 
-    Returns:
-      DataFrame with 'macd', 'macd_signal', 'macd_histogram' columns
+  Returns:
+    DataFrame with 'macd', 'macd_signal', 'macd_histogram' columns
 
-    Raises:
-      ValueError: If fast_period >= slow_period
+  Raises:
+    ValueError: If fast_period >= slow_period
 
-    Example:
-      >>> import pandas as pd
-  from indikator.utils import to_numpy
-      >>> prices = pd.Series([100, 102, 101, 103, 105, 104, 106, 108, 107, 109])
-      >>> result = macd(prices)
-      >>> # Returns DataFrame with MACD components
+  Example:
+    >>> import pandas as pd
+    >>> prices = pd.Series([100, 102, 101, 103, 105, 104, 106, 108, 107, 109])
+    >>> result = macd(prices)
+    >>> # Returns DataFrame with MACD components
   """
   # Validate parameters
   if fast_period >= slow_period:
@@ -151,9 +150,14 @@ def macdext(  # noqa: PLR0913, PLR0917
 
   macd_line = f_ma - s_ma
 
-  # Wrap macd_line in Series for signal calculation
-  macd_series = pd.Series(macd_line, index=data.index)
-  signal_line = signal_func(macd_series, signal_period)
+  # Compute signal line over the finite suffix of macd_line so warmup NaNs
+  # do not fail downstream Finite validation on the signal MA.
+  signal_line = np.full(len(macd_line), np.nan, dtype=np.float64)
+  valid_mask = np.isfinite(macd_line)
+  if np.any(valid_mask):
+    first_valid = int(np.argmax(valid_mask))
+    macd_valid = pd.Series(macd_line[first_valid:], index=data.index[first_valid:])
+    signal_line[first_valid:] = signal_func(macd_valid, signal_period)
 
   # Synchronize NaNs? No, TA-Lib returns valid macd even if signal is nan.
 

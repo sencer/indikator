@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,23 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _ultosc_Bound(Protocol):
+class _ultosc_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _ultosc_Bound
+  Config = _ultosc_Config
+  ConfigDict = _ultosc_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period1: int = ...,
+    period2: int = ...,
+    period3: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period1(self) -> int: ...
   @property
@@ -25,6 +41,8 @@ class _ultosc_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _ultosc_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for ultosc.
@@ -102,6 +120,8 @@ class ultosc:
   Type = _ultosc_Bound
   Config = _ultosc_Config
   ConfigDict = _ultosc_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period1: ClassVar[int]
   period2: ClassVar[int]
   period3: ClassVar[int]

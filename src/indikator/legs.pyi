@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Literal, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Literal, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,22 @@ import pandas as pd
 
 from indikator._results import ZigzagLegsResult
 
-class _legs_Bound(Protocol):
+class _legs_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _legs_Bound
+  Config = _legs_Config
+  ConfigDict = _legs_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    deviation: float = ...,
+    method: Literal["percentage", "absolute"] = ...,
+  ) -> ZigzagLegsResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def deviation(self) -> float: ...
   @property
@@ -23,6 +38,8 @@ class _legs_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> ZigzagLegsResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _legs_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for legs.
@@ -96,6 +113,8 @@ class legs:
   Type = _legs_Bound
   Config = _legs_Config
   ConfigDict = _legs_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   deviation: ClassVar[float]
   method: ClassVar[Literal["percentage", "absolute"]]
   def __new__(

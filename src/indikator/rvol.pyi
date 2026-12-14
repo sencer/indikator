@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Datetime, Finite, Index, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,20 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _rvol_Bound(Protocol):
+class _rvol_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _rvol_Bound
+  Config = _rvol_Config
+  ConfigDict = _rvol_ConfigDict
+  def __new__(
+    cls,
+    data: Validated[pd.Series[float], Finite, NotEmpty],
+    window: int = ...,
+    epsilon: float = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def window(self) -> int: ...
   @property
@@ -20,6 +33,8 @@ class _rvol_Bound(Protocol):
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _rvol_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for rvol.
@@ -77,6 +92,8 @@ class rvol:
   Type = _rvol_Bound
   Config = _rvol_Config
   ConfigDict = _rvol_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   window: ClassVar[int]
   epsilon: ClassVar[float]
   def __new__(
@@ -86,8 +103,21 @@ class rvol:
     epsilon: float = ...,
   ) -> IndicatorResult: ...
 
-class _rvol_intraday_Bound(Protocol):
+class _rvol_intraday_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _rvol_intraday_Bound
+  Config = _rvol_intraday_Config
+  ConfigDict = _rvol_intraday_ConfigDict
+  def __new__(
+    cls,
+    data: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty],
+    lookback_days: int | None = ...,
+    min_samples: int = ...,
+    epsilon: float = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def lookback_days(self) -> int | None: ...
   @property
@@ -97,6 +127,8 @@ class _rvol_intraday_Bound(Protocol):
   def __call__(
     self, data: Validated[pd.Series[float], Finite, Index(Datetime), NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _rvol_intraday_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for rvol_intraday.
@@ -166,6 +198,8 @@ class rvol_intraday:
   Type = _rvol_intraday_Bound
   Config = _rvol_intraday_Config
   ConfigDict = _rvol_intraday_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   lookback_days: ClassVar[int | None]
   min_samples: ClassVar[int]
   epsilon: ClassVar[float]

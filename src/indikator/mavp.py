@@ -9,7 +9,9 @@ from nonfig import Ge, Hyper, Le, Suggested, configurable
 import pandas as pd
 
 from indikator.numba.mavp import compute_mavp_sma_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
+
+_MAX_SUPPORTED_MAVP_MATYPE = 6
 
 
 @configurable
@@ -19,7 +21,7 @@ def mavp(
   periods: Validated[pd.Series[float], NotEmpty],
   minperiod: Hyper[int, Ge[2], Suggested[Le[160]]] = 2,
   maxperiod: Hyper[int, Ge[2], Suggested[Le[365]]] = 30,
-  matype: Hyper[int, Suggested[Le[8]]] = 0,
+  matype: Hyper[int, Ge[0], Le[6]] = 0,
 ) -> pd.Series:
   """Moving Average with Variable Period.
 
@@ -37,12 +39,17 @@ def mavp(
   Returns:
     pd.Series: MAVP values.
   """
+  ensure_same_index(data, periods)
+
+  if minperiod > maxperiod:
+    raise ValueError(f"minperiod ({minperiod}) must be <= maxperiod ({maxperiod})")
+  if matype < 0 or matype > _MAX_SUPPORTED_MAVP_MATYPE:
+    raise ValueError(
+      f"Unsupported matype for mavp: {matype} (expected 0..{_MAX_SUPPORTED_MAVP_MATYPE})"
+    )
+
   input_arr = to_numpy(data)
   periods_arr = to_numpy(periods)
-
-  # Ensure lengths match
-  if len(input_arr) != len(periods_arr):
-    raise ValueError("data and periods must have the same length")
 
   # Dispatch based on matype
   if matype == 0:

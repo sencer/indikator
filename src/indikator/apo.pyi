@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,21 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _apo_Bound(Protocol):
+class _apo_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _apo_Bound
+  Config = _apo_Config
+  ConfigDict = _apo_ConfigDict
+  def __new__(
+    cls,
+    data: Validated[pd.Series[float], Finite, NotEmpty],
+    fast_period: int = ...,
+    slow_period: int = ...,
+    matype: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def fast_period(self) -> int: ...
   @property
@@ -22,6 +36,8 @@ class _apo_Bound(Protocol):
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _apo_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for apo.
@@ -79,6 +95,8 @@ class apo:
   Type = _apo_Bound
   Config = _apo_Config
   ConfigDict = _apo_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   fast_period: ClassVar[int]
   slow_period: ClassVar[int]
   matype: ClassVar[int]

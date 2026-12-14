@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,21 @@ import pandas as pd
 
 from indikator._results import ADXResult, IndicatorResult
 
-class _adx_Bound(Protocol):
+class _adx_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _adx_Bound
+  Config = _adx_Config
+  ConfigDict = _adx_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -21,6 +35,8 @@ class _adx_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _adx_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for adx.
@@ -74,6 +90,8 @@ class adx:
   Type = _adx_Bound
   Config = _adx_Config
   ConfigDict = _adx_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,
@@ -83,8 +101,21 @@ class adx:
     period: int = ...,
   ) -> IndicatorResult: ...
 
-class _adx_with_di_Bound(Protocol):
+class _adx_with_di_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _adx_with_di_Bound
+  Config = _adx_with_di_Config
+  ConfigDict = _adx_with_di_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> ADXResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -93,6 +124,8 @@ class _adx_with_di_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> ADXResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _adx_with_di_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for adx_with_di.
@@ -149,6 +182,8 @@ class adx_with_di:
   Type = _adx_with_di_Bound
   Config = _adx_with_di_Config
   ConfigDict = _adx_with_di_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,
@@ -158,8 +193,21 @@ class adx_with_di:
     period: int = ...,
   ) -> ADXResult: ...
 
-class _plus_dm_Bound(Protocol):
+class _plus_dm_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _plus_dm_Bound
+  Config = _plus_dm_Config
+  ConfigDict = _plus_dm_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -168,6 +216,8 @@ class _plus_dm_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _plus_dm_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for plus_dm.
@@ -213,6 +263,8 @@ class plus_dm:
   Type = _plus_dm_Bound
   Config = _plus_dm_Config
   ConfigDict = _plus_dm_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,
@@ -222,8 +274,21 @@ class plus_dm:
     period: int = ...,
   ) -> IndicatorResult: ...
 
-class _minus_dm_Bound(Protocol):
+class _minus_dm_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _minus_dm_Bound
+  Config = _minus_dm_Config
+  ConfigDict = _minus_dm_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -232,6 +297,8 @@ class _minus_dm_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _minus_dm_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for minus_dm.
@@ -277,6 +344,8 @@ class minus_dm:
   Type = _minus_dm_Bound
   Config = _minus_dm_Config
   ConfigDict = _minus_dm_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,
@@ -286,8 +355,21 @@ class minus_dm:
     period: int = ...,
   ) -> IndicatorResult: ...
 
-class _plus_di_Bound(Protocol):
+class _plus_di_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _plus_di_Bound
+  Config = _plus_di_Config
+  ConfigDict = _plus_di_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -296,6 +378,8 @@ class _plus_di_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _plus_di_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for plus_di.
@@ -341,6 +425,8 @@ class plus_di:
   Type = _plus_di_Bound
   Config = _plus_di_Config
   ConfigDict = _plus_di_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,
@@ -350,8 +436,21 @@ class plus_di:
     period: int = ...,
   ) -> IndicatorResult: ...
 
-class _minus_di_Bound(Protocol):
+class _minus_di_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _minus_di_Bound
+  Config = _minus_di_Config
+  ConfigDict = _minus_di_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -360,6 +459,8 @@ class _minus_di_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _minus_di_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for minus_di.
@@ -405,6 +506,8 @@ class minus_di:
   Type = _minus_di_Bound
   Config = _minus_di_Config
   ConfigDict = _minus_di_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,
@@ -414,8 +517,21 @@ class minus_di:
     period: int = ...,
   ) -> IndicatorResult: ...
 
-class _dx_Bound(Protocol):
+class _dx_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _dx_Bound
+  Config = _dx_Config
+  ConfigDict = _dx_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -424,6 +540,8 @@ class _dx_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _dx_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for dx.
@@ -469,6 +587,8 @@ class dx:
   Type = _dx_Bound
   Config = _dx_Config
   ConfigDict = _dx_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,
@@ -478,8 +598,21 @@ class dx:
     period: int = ...,
   ) -> IndicatorResult: ...
 
-class _adxr_Bound(Protocol):
+class _adxr_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _adxr_Bound
+  Config = _adxr_Config
+  ConfigDict = _adxr_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -488,6 +621,8 @@ class _adxr_Bound(Protocol):
     low: Validated[pd.Series[float], Finite, NotEmpty],
     close: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _adxr_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for adxr.
@@ -533,6 +668,8 @@ class adxr:
   Type = _adxr_Bound
   Config = _adxr_Config
   ConfigDict = _adxr_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,

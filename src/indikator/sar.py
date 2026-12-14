@@ -14,7 +14,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.sar import compute_sar_numba, compute_sarext_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -58,6 +58,7 @@ def sar(
   Example:
     >>> result = sar(high, low, acceleration=0.02, maximum=0.2)
   """
+  ensure_same_index(high, low)
   h = to_numpy(high)
   low_np = to_numpy(low)
 
@@ -99,6 +100,7 @@ def sarext(  # noqa: PLR0913, PLR0917
   Returns:
     IndicatorResult(index, sar)
   """
+  ensure_same_index(high, low)
   h = to_numpy(high)
   low_np = to_numpy(low)
 

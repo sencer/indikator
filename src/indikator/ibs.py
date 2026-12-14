@@ -14,7 +14,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.ibs import compute_ibs_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -54,6 +54,7 @@ def ibs(
   Example:
     >>> result = ibs(df['high'], df['low'], df['close'])
   """
+  ensure_same_index(high, low, close)
   hi = to_numpy(high)
   lo = to_numpy(low)
   cl = to_numpy(close)

@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,23 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _mfi_Bound(Protocol):
+class _mfi_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _mfi_Bound
+  Config = _mfi_Config
+  ConfigDict = _mfi_ConfigDict
+  def __new__(
+    cls,
+    high: Validated[pd.Series[float], Finite, NotEmpty],
+    low: Validated[pd.Series[float], Finite, NotEmpty],
+    close: Validated[pd.Series[float], Finite, NotEmpty],
+    volume: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+    epsilon: float = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   @property
@@ -24,6 +40,8 @@ class _mfi_Bound(Protocol):
     close: Validated[pd.Series[float], Finite, NotEmpty],
     volume: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _mfi_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for mfi.
@@ -97,6 +115,8 @@ class mfi:
   Type = _mfi_Bound
   Config = _mfi_Config
   ConfigDict = _mfi_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   epsilon: ClassVar[float]
   def __new__(

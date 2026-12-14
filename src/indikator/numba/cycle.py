@@ -13,6 +13,14 @@ if TYPE_CHECKING:
 
 EPSILON = 1e-10
 
+# Precomputed trig tables for dcp in 1..50 (fits in L1 cache, ~20 KB each)
+_HT_SIN_TABLE = np.zeros((51, 51), dtype=np.float64)
+_HT_COS_TABLE = np.zeros((51, 51), dtype=np.float64)
+for _d in range(1, 51):
+  _angles = (np.arange(_d, dtype=np.float64) * (2.0 * math.pi)) / _d
+  _HT_SIN_TABLE[_d, :_d] = np.sin(_angles)
+  _HT_COS_TABLE[_d, :_d] = np.cos(_angles)
+
 
 @jit(nopython=True, cache=True, nogil=True, fastmath=True)
 def compute_ht_master_numba(
@@ -34,10 +42,10 @@ def compute_ht_master_numba(
   """Compute Hilbert Transform Cycle components with Component Gating."""
   n = len(data)
 
-  out_period = np.empty(n) if compute_group_a or compute_group_b else np.empty(0)
+  out_period = np.empty(n) if compute_group_a else np.empty(0)
   out_phase = np.empty(n) if compute_trig else np.empty(0)
-  out_inphase = np.empty(n) if compute_group_a or compute_group_b else np.empty(0)
-  out_quad = np.empty(n) if compute_group_a or compute_group_b else np.empty(0)
+  out_inphase = np.empty(n) if compute_group_a else np.empty(0)
+  out_quad = np.empty(n) if compute_group_a else np.empty(0)
   out_sine = np.empty(n) if compute_trig else np.empty(0)
   out_leadsine = np.empty(n) if compute_trig else np.empty(0)
   out_trendline = np.empty(n) if compute_trendline else np.empty(0)
@@ -317,12 +325,15 @@ def compute_ht_master_numba(
         prev_ph = dc_phase
         rp, ip = 0.0, 0.0
         idx_p = cur_sp_idx
+        sin_row = _HT_SIN_TABLE[dcp]
+        cos_row = _HT_COS_TABLE[dcp]
         for i in range(dcp):
-          angle = (i * 2.0 * pi) / dcp
           val_p = smooth_price_buf[idx_p]
-          rp += math.sin(angle) * val_p
-          ip += math.cos(angle) * val_p
-          idx_p = (idx_p - 1 + 50) % 50
+          rp += sin_row[i] * val_p
+          ip += cos_row[i] * val_p
+          idx_p -= 1
+          if idx_p < 0:
+            idx_p = 49
 
         # RESTORE Quadrant Logic
         if abs(ip) > 0.0:

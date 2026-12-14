@@ -15,7 +15,7 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 from indikator.numba.correlation import compute_correl_numba
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -45,6 +45,7 @@ def correl(
   Returns:
     IndicatorResult(index, correl)
   """
+  ensure_same_index(x, y)
   x_arr = to_numpy(x)
   y_arr = to_numpy(y)
 

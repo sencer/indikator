@@ -17,7 +17,7 @@ from nonfig import Hyper, Suggested, configurable
 import pandas as pd
 
 from indikator._results import PivotPointsResult
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 _DAILY_ANCHOR = "D"
 _WEEKLY_ANCHOR = "W"
@@ -60,6 +60,7 @@ def pivots(  # noqa: PLR0915, PLR0914
     PivotPointsResult(index, levels: dict)
   """
   # Determine reset indices (start of new sessions)
+  ensure_same_index(high, low, close)
   if not isinstance(high.index, pd.DatetimeIndex):
     raise ValueError("Index must be DatetimeIndex")
 

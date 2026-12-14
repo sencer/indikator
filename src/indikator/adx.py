@@ -18,7 +18,7 @@ from indikator._results import (
   IndicatorResult,
 )
 from indikator.numba.adx import compute_adx_numba, compute_adx_numba_pure
-from indikator.utils import to_numpy
+from indikator.utils import ensure_same_index, to_numpy
 
 
 @configurable
@@ -51,6 +51,7 @@ def adx(
     IndicatorResult(index, adx)
   """
   # Convert to numpy for Numba
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)
@@ -94,6 +95,7 @@ def adx_with_di(
     ADXResult object with adx, plus_di, minus_di series.
   """
   # Convert to numpy for Numba
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)
@@ -129,6 +131,7 @@ def plus_dm(
   Returns:
     IndicatorResult
   """
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)
@@ -160,6 +163,7 @@ def minus_dm(
   Returns:
     IndicatorResult
   """
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)
@@ -191,6 +195,7 @@ def plus_di(
   Returns:
     IndicatorResult
   """
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)
@@ -223,6 +228,7 @@ def minus_di(
   Returns:
     IndicatorResult
   """
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)
@@ -255,6 +261,7 @@ def dx(
   Returns:
     IndicatorResult
   """
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)
@@ -286,6 +293,7 @@ def adxr(
   Returns:
     IndicatorResult
   """
+  ensure_same_index(high, low, close)
   high_arr = to_numpy(high)
   low_arr = to_numpy(low)
   close_arr = to_numpy(close)

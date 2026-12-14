@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,22 @@ import pandas as pd
 
 from indikator._results import StochRSIResult
 
-class _stochrsi_Bound(Protocol):
+class _stochrsi_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _stochrsi_Bound
+  Config = _stochrsi_Config
+  ConfigDict = _stochrsi_ConfigDict
+  def __new__(
+    cls,
+    data: Validated[pd.Series[float], Finite, NotEmpty],
+    rsi_period: int = ...,
+    stoch_period: int = ...,
+    k_period: int = ...,
+    d_period: int = ...,
+  ) -> StochRSIResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def rsi_period(self) -> int: ...
   @property
@@ -24,6 +39,8 @@ class _stochrsi_Bound(Protocol):
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> StochRSIResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _stochrsi_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for stochrsi.
@@ -112,6 +129,8 @@ class stochrsi:
   Type = _stochrsi_Bound
   Config = _stochrsi_Config
   ConfigDict = _stochrsi_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   rsi_period: ClassVar[int]
   stoch_period: ClassVar[int]
   k_period: ClassVar[int]

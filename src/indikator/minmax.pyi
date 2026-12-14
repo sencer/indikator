@@ -3,19 +3,31 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
 import pandas as pd
 
-class _min_val_Bound(Protocol):
+class _min_val_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _min_val_Bound
+  Config = _min_val_Config
+  ConfigDict = _min_val_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> pd.Series: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> pd.Series: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _min_val_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for min_val.
@@ -57,18 +69,31 @@ class min_val:
   Type = _min_val_Bound
   Config = _min_val_Config
   ConfigDict = _min_val_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> pd.Series: ...
 
-class _max_val_Bound(Protocol):
+class _max_val_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _max_val_Bound
+  Config = _max_val_Config
+  ConfigDict = _max_val_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> pd.Series: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> pd.Series: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _max_val_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for max_val.
@@ -110,18 +135,31 @@ class max_val:
   Type = _max_val_Bound
   Config = _max_val_Config
   ConfigDict = _max_val_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> pd.Series: ...
 
-class _min_index_Bound(Protocol):
+class _min_index_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _min_index_Bound
+  Config = _min_index_Config
+  ConfigDict = _min_index_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> pd.Series: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> pd.Series: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _min_index_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for min_index.
@@ -165,18 +203,31 @@ class min_index:
   Type = _min_index_Bound
   Config = _min_index_Config
   ConfigDict = _min_index_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> pd.Series: ...
 
-class _max_index_Bound(Protocol):
+class _max_index_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _max_index_Bound
+  Config = _max_index_Config
+  ConfigDict = _max_index_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> pd.Series: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> pd.Series: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _max_index_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for max_index.
@@ -220,18 +271,31 @@ class max_index:
   Type = _max_index_Bound
   Config = _max_index_Config
   ConfigDict = _max_index_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> pd.Series: ...
 
-class _sum_val_Bound(Protocol):
+class _sum_val_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _sum_val_Bound
+  Config = _sum_val_Config
+  ConfigDict = _sum_val_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> pd.Series: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> pd.Series: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _sum_val_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for sum_val.
@@ -273,18 +337,31 @@ class sum_val:
   Type = _sum_val_Bound
   Config = _sum_val_Config
   ConfigDict = _sum_val_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> pd.Series: ...
 
-class _minmax_Bound(Protocol):
+class _minmax_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _minmax_Bound
+  Config = _minmax_Config
+  ConfigDict = _minmax_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> tuple[pd.Series, pd.Series]: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> tuple[pd.Series, pd.Series]: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _minmax_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for minmax.
@@ -322,18 +399,31 @@ class minmax:
   Type = _minmax_Bound
   Config = _minmax_Config
   ConfigDict = _minmax_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
   ) -> tuple[pd.Series, pd.Series]: ...
 
-class _minmaxindex_Bound(Protocol):
+class _minmaxindex_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _minmaxindex_Bound
+  Config = _minmaxindex_Config
+  ConfigDict = _minmaxindex_ConfigDict
+  def __new__(
+    cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...
+  ) -> tuple[pd.Series, pd.Series]: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> tuple[pd.Series, pd.Series]: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _minmaxindex_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for minmaxindex.
@@ -373,6 +463,8 @@ class minmaxindex:
   Type = _minmaxindex_Bound
   Config = _minmaxindex_Config
   ConfigDict = _minmaxindex_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls, data: Validated[pd.Series[float], Finite, NotEmpty], period: int = ...

@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,20 @@ import pandas as pd
 
 from indikator._results import IndicatorResult
 
-class _sector_correlation_Bound(Protocol):
+class _sector_correlation_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _sector_correlation_Bound
+  Config = _sector_correlation_Config
+  ConfigDict = _sector_correlation_ConfigDict
+  def __new__(
+    cls,
+    stock_data: Validated[pd.Series[float], Finite, NotEmpty],
+    sector_data: Validated[pd.Series[float], Finite, NotEmpty],
+    period: int = ...,
+  ) -> IndicatorResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def period(self) -> int: ...
   def __call__(
@@ -20,6 +33,8 @@ class _sector_correlation_Bound(Protocol):
     stock_data: Validated[pd.Series[float], Finite, NotEmpty],
     sector_data: Validated[pd.Series[float], Finite, NotEmpty],
   ) -> IndicatorResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _sector_correlation_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for sector_correlation.
@@ -70,6 +85,8 @@ class sector_correlation:
   Type = _sector_correlation_Bound
   Config = _sector_correlation_Config
   ConfigDict = _sector_correlation_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   period: ClassVar[int]
   def __new__(
     cls,

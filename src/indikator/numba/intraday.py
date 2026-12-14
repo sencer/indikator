@@ -15,7 +15,7 @@ import pandas as pd
 MAX_TIME_SLOTS = 86400
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True)
 def compute_intraday_mean_numba(
   values: NDArray[np.float64],
   time_keys: NDArray[np.int64],
@@ -60,7 +60,7 @@ def compute_intraday_mean_numba(
   return out
 
 
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+@jit(nopython=True, cache=True, nogil=True)
 def compute_intraday_mean_std_numba(
   values: NDArray[np.float64],
   time_keys: NDArray[np.int64],
@@ -117,6 +117,221 @@ def compute_intraday_mean_std_numba(
   return means_out, stds_out
 
 
+@jit(nopython=True, cache=True, nogil=True)
+def compute_intraday_mean_rolling_numba(
+  values: NDArray[np.float64],
+  time_keys: NDArray[np.int64],
+  timestamps_ns: NDArray[np.int64],
+  lookback_ns: int,
+  min_samples: int,
+) -> NDArray[np.float64]:
+  """Compute causal rolling mean by time-of-day over [t - lookback_ns, t)."""
+  n = len(values)
+  out = np.full(n, np.nan, dtype=np.float64)
+
+  slot_counts = np.zeros(MAX_TIME_SLOTS, dtype=np.int64)
+  for i in range(n):
+    slot_counts[time_keys[i]] += 1
+
+  slot_offsets = np.empty(MAX_TIME_SLOTS + 1, dtype=np.int64)
+  total = 0
+  for s in range(MAX_TIME_SLOTS):
+    slot_offsets[s] = total
+    total += slot_counts[s]
+  slot_offsets[MAX_TIME_SLOTS] = total
+
+  cursor = slot_offsets[:-1].copy()
+  slot_indices = np.empty(n, dtype=np.int64)
+  for i in range(n):
+    t = time_keys[i]
+    slot_indices[cursor[t]] = i
+    cursor[t] += 1
+
+  for s in range(MAX_TIME_SLOTS):
+    start = slot_offsets[s]
+    end = slot_offsets[s + 1]
+    if end - start <= min_samples:
+      continue
+
+    left = start
+    running_sum = 0.0
+    cnt = 0
+    for right in range(start, end):
+      idx = slot_indices[right]
+      ts = timestamps_ns[idx]
+      while left < right and ts - timestamps_ns[slot_indices[left]] > lookback_ns:
+        old_v = values[slot_indices[left]]
+        if not np.isnan(old_v):
+          running_sum -= old_v
+          cnt -= 1
+        left += 1
+
+      if cnt >= min_samples:
+        out[idx] = running_sum / cnt
+
+      v = values[idx]
+      if not np.isnan(v):
+        running_sum += v
+        cnt += 1
+
+  return out
+
+
+@jit(nopython=True, cache=True, nogil=True)
+def compute_intraday_mean_std_rolling_numba(
+  values: NDArray[np.float64],
+  time_keys: NDArray[np.int64],
+  timestamps_ns: NDArray[np.int64],
+  lookback_ns: int,
+  min_samples: int,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+  """Compute causal rolling mean and std by time-of-day over [t - lookback_ns, t)."""
+  n = len(values)
+  means_out = np.full(n, np.nan, dtype=np.float64)
+  stds_out = np.full(n, np.nan, dtype=np.float64)
+
+  slot_counts = np.zeros(MAX_TIME_SLOTS, dtype=np.int64)
+  for i in range(n):
+    slot_counts[time_keys[i]] += 1
+
+  slot_offsets = np.empty(MAX_TIME_SLOTS + 1, dtype=np.int64)
+  total = 0
+  for s in range(MAX_TIME_SLOTS):
+    slot_offsets[s] = total
+    total += slot_counts[s]
+  slot_offsets[MAX_TIME_SLOTS] = total
+
+  cursor = slot_offsets[:-1].copy()
+  slot_indices = np.empty(n, dtype=np.int64)
+  for i in range(n):
+    t = time_keys[i]
+    slot_indices[cursor[t]] = i
+    cursor[t] += 1
+
+  for s in range(MAX_TIME_SLOTS):
+    start = slot_offsets[s]
+    end = slot_offsets[s + 1]
+    if end - start <= min_samples:
+      continue
+
+    left = start
+    has_shift = False
+    shift = 0.0
+    running_sum = 0.0
+    running_sq = 0.0
+    cnt = 0
+    for right in range(start, end):
+      idx = slot_indices[right]
+      ts = timestamps_ns[idx]
+      while left < right and ts - timestamps_ns[slot_indices[left]] > lookback_ns:
+        old_v = values[slot_indices[left]]
+        if not np.isnan(old_v):
+          d = old_v - shift
+          running_sum -= d
+          running_sq -= d * d
+          cnt -= 1
+        left += 1
+
+      if cnt >= min_samples:
+        mean_shifted = running_sum / cnt
+        means_out[idx] = shift + mean_shifted
+        if cnt > 1:
+          var = (running_sq - running_sum * mean_shifted) / (cnt - 1)
+          stds_out[idx] = np.sqrt(var) if var > 0.0 else 0.0
+        else:
+          stds_out[idx] = 0.0
+
+      v = values[idx]
+      if not np.isnan(v):
+        if not has_shift:
+          shift = v
+          has_shift = True
+        d = v - shift
+        running_sum += d
+        running_sq += d * d
+        cnt += 1
+
+  return means_out, stds_out
+
+
+def timestamps_to_ns(dt_index: pd.DatetimeIndex) -> NDArray[np.int64]:
+  """Convert DatetimeIndex to int64 UTC nanoseconds regardless of pandas unit."""
+  utc_index = (
+    dt_index.tz_convert("UTC").tz_localize(None)
+    if dt_index.tz is not None
+    else dt_index
+  )
+  return utc_index.to_numpy(dtype="datetime64[ns]", copy=False).view(np.int64)
+
+
+@jit(nopython=True, cache=True, nogil=True)
+def compute_opening_range_numba(
+  high: NDArray[np.float64],
+  low: NDArray[np.float64],
+  close: NDArray[np.float64],
+  local_nanos: NDArray[np.int64],
+  period_ns: int,
+) -> tuple[
+  NDArray[np.float64],
+  NDArray[np.float64],
+  NDArray[np.float64],
+  NDArray[np.float64],
+  NDArray[np.int8],
+]:
+  """Compute causal opening range levels and breakout signals in a single pass."""
+  n = len(high)
+  or_high = np.empty(n, dtype=np.float64)
+  or_low = np.empty(n, dtype=np.float64)
+  or_mid = np.empty(n, dtype=np.float64)
+  or_range = np.empty(n, dtype=np.float64)
+  breakout = np.zeros(n, dtype=np.int8)
+
+  if n == 0:
+    return or_high, or_low, or_mid, or_range, breakout
+
+  ns_per_day = 86400 * 10**9
+  cur_day = local_nanos[0] // ns_per_day
+  day_start = local_nanos[0]
+  cur_high = high[0]
+  cur_low = low[0]
+
+  or_high[0] = cur_high
+  or_low[0] = cur_low
+  or_mid[0] = 0.5 * (cur_high + cur_low)
+  or_range[0] = cur_high - cur_low
+
+  for i in range(1, n):
+    ts = local_nanos[i]
+    day = ts // ns_per_day
+    if day != cur_day:
+      cur_day = day
+      day_start = ts
+      cur_high = high[i]
+      cur_low = low[i]
+      in_or = True
+    else:
+      in_or = (ts - day_start) < period_ns
+      if in_or:
+        if high[i] > cur_high:
+          cur_high = high[i]
+        if low[i] < cur_low:
+          cur_low = low[i]
+
+    or_high[i] = cur_high
+    or_low[i] = cur_low
+    or_mid[i] = 0.5 * (cur_high + cur_low)
+    or_range[i] = cur_high - cur_low
+
+    if not in_or:
+      c = close[i]
+      if c > cur_high:
+        breakout[i] = 1
+      elif c < cur_low:
+        breakout[i] = -1
+
+  return or_high, or_low, or_mid, or_range, breakout
+
+
 def time_to_key(dt_index: pd.DatetimeIndex | NDArray[Any]) -> NDArray[np.int64]:
   """Convert DatetimeIndex to integer time keys (seconds since midnight).
 
@@ -128,8 +343,9 @@ def time_to_key(dt_index: pd.DatetimeIndex | NDArray[Any]) -> NDArray[np.int64]:
     # Fast path: use local wall-clock nanoseconds and modulo. For tz-aware
     # indexes, the raw int64 values are UTC instants and would group the same
     # exchange time into different slots across timezone/DST offsets.
+    # Normalize explicitly to datetime64[ns] so pandas 3 / us / s indexes work.
     local_index = dt_index.tz_localize(None) if dt_index.tz is not None else dt_index
-    nanos = local_index.view(np.int64)
+    nanos = local_index.to_numpy(dtype="datetime64[ns]", copy=False).view(np.int64)
     ns_per_day = 86400 * 10**9  # nanoseconds per day
     tod_nanos = nanos % ns_per_day
     return (tod_nanos // 10**9).astype(np.int64)

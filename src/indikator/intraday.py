@@ -5,7 +5,7 @@ useful for indicators that need to account for intraday seasonality patterns.
 """
 
 from collections.abc import Callable
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 from datawarden import (
   Datetime,
@@ -26,19 +26,36 @@ AggFunc = Literal["mean", "std", "median", "min", "max"]
 __all__ = ["intraday_aggregate", "intraday_stats"]
 
 
-def _get_lookback_data(
-  data: pd.Series, lookback_days: int | None
-) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
-  """Internal helper to prepare DataFrame and filter by lookback."""
+def _prepare_time_slots(data: pd.Series) -> pd.DataFrame:
+  """Prepare a DataFrame with time-of-day slot column."""
   dt_index = cast("pd.DatetimeIndex", data.index)
   df = data.to_frame(name="__indikator_value__")
   df["__indikator_time_slot__"] = dt_index.time
+  return df
 
-  if lookback_days is not None:
-    cutoff_date = cast("pd.Timestamp", df.index[-1] - pd.Timedelta(days=lookback_days))
-    df.loc[df.index < cutoff_date, "__indikator_value__"] = float("nan")
 
-  return df, dt_index
+_AGG_METHOD_BY_FUNC: dict[object, str] = {
+  "mean": "mean",
+  pd.Series.mean: "mean",
+  "std": "std",
+  pd.Series.std: "std",
+  "median": "median",
+  pd.Series.median: "median",
+  "max": "max",
+  pd.Series.max: "max",
+  "min": "min",
+  pd.Series.min: "min",
+}
+
+
+def _apply_agg(
+  win: Any,  # noqa: ANN401
+  agg_func: AggFunc | Callable[[pd.Series], float],
+) -> pd.Series:
+  method_name = _AGG_METHOD_BY_FUNC.get(agg_func)
+  if method_name is not None:
+    return cast("pd.Series", getattr(win, method_name)())
+  return cast("pd.Series", win.apply(agg_func, raw=False))
 
 
 @validate
@@ -62,27 +79,19 @@ def intraday_aggregate(
   Returns:
     Series with aggregated values for each bar's time slot
   """
-  lookback_data, _ = _get_lookback_data(data, lookback_days)
+  lookback_data = _prepare_time_slots(data)
+  window = pd.Timedelta(days=lookback_days) if lookback_days is not None else None
 
-  def expanding_agg_shifted(group: pd.Series) -> pd.Series:
-    exp = group.expanding(min_periods=min_samples)
-
-    if agg_func == "mean" or agg_func is pd.Series.mean:
-      return exp.mean().shift(1)
-    if agg_func == "std" or agg_func is pd.Series.std:
-      return exp.std().shift(1)
-    if agg_func == "median" or agg_func is pd.Series.median:
-      return exp.median().shift(1)
-    if agg_func == "max" or agg_func is pd.Series.max:
-      return exp.max().shift(1)  # pyright: ignore[reportUnknownMemberType]
-    if agg_func == "min" or agg_func is pd.Series.min:
-      return exp.min().shift(1)
-
-    return exp.apply(agg_func, raw=False).shift(1)
+  def _apply_window(group: pd.Series) -> pd.Series:
+    if window is not None:
+      return _apply_agg(
+        group.rolling(window, min_periods=min_samples, closed="left"), agg_func
+      )
+    return _apply_agg(group.expanding(min_periods=min_samples), agg_func).shift(1)
 
   agg_values = lookback_data.groupby(  # pyright: ignore[reportUnknownMemberType]
     "__indikator_time_slot__", group_keys=False
-  )["__indikator_value__"].transform(expanding_agg_shifted)
+  )["__indikator_value__"].transform(_apply_window)
 
   return IndicatorResult(
     data_index=data.index,
@@ -110,18 +119,27 @@ def intraday_stats(
   Returns:
     Tuple of (mean_series, std_series)
   """
-  lookback_data, _ = _get_lookback_data(data, lookback_days)
+  lookback_data = _prepare_time_slots(data)
 
   grouped = lookback_data.groupby(  # pyright: ignore[reportUnknownMemberType]
     "__indikator_time_slot__", group_keys=False
   )["__indikator_value__"]
 
-  mean_values = grouped.transform(  # pyright: ignore[reportUnknownMemberType]
-    lambda g: g.expanding(min_periods=min_samples).mean().shift(1)
-  )
-  std_values = grouped.transform(  # pyright: ignore[reportUnknownMemberType]
-    lambda g: g.expanding(min_periods=min_samples).std().shift(1)
-  )
+  if lookback_days is not None:
+    window = pd.Timedelta(days=lookback_days)
+    mean_values = grouped.transform(  # pyright: ignore[reportUnknownMemberType]
+      lambda g: g.rolling(window, min_periods=min_samples, closed="left").mean()
+    )
+    std_values = grouped.transform(  # pyright: ignore[reportUnknownMemberType]
+      lambda g: g.rolling(window, min_periods=min_samples, closed="left").std()
+    )
+  else:
+    mean_values = grouped.transform(  # pyright: ignore[reportUnknownMemberType]
+      lambda g: g.expanding(min_periods=min_samples).mean().shift(1)
+    )
+    std_values = grouped.transform(  # pyright: ignore[reportUnknownMemberType]
+      lambda g: g.expanding(min_periods=min_samples).std().shift(1)
+    )
 
   return IntradayStatsResult(
     data_index=data.index,

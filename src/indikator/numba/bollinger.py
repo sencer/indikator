@@ -216,8 +216,8 @@ def compute_bollinger_basic_numba(
   return middle, upper, lower
 
 
-# Keep Safe Mode as is
-@jit(nopython=True, cache=True, nogil=True, fastmath=True)
+# Keep Safe Mode as is (no fastmath: function branches on np.isnan)
+@jit(nopython=True, cache=True, nogil=True)
 def compute_bollinger_numba(
   data: np.ndarray, window: int, num_std: float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:

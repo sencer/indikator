@@ -3,7 +3,8 @@
 Do not edit manually - regenerate with: nonfig-stubgen <path>
 """
 
-from typing import ClassVar, Protocol, TypedDict, override
+from collections.abc import Mapping
+from typing import Any, ClassVar, Self, TypedDict, override
 
 from datawarden import Finite, NotEmpty, Validated
 from nonfig import MakeableModel as _NCMakeableModel
@@ -11,8 +12,20 @@ import pandas as pd
 
 from indikator._results import MAMAResult
 
-class _mama_Bound(Protocol):
+class _mama_Bound:
   """Bound function with hyperparameters as attributes."""
+
+  Type = _mama_Bound
+  Config = _mama_Config
+  ConfigDict = _mama_ConfigDict
+  def __new__(
+    cls,
+    data: Validated[pd.Series[float], Finite, NotEmpty],
+    fastlimit: float = ...,
+    slowlimit: float = ...,
+  ) -> MAMAResult: ...
+  @property
+  def keywords(self) -> Mapping[str, Any]: ...
   @property
   def fastlimit(self) -> float: ...
   @property
@@ -20,6 +33,8 @@ class _mama_Bound(Protocol):
   def __call__(
     self, data: Validated[pd.Series[float], Finite, NotEmpty]
   ) -> MAMAResult: ...
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> type[Self]: ...
 
 class _mama_ConfigDict(TypedDict, total=False):
   """Configuration dictionary for mama.
@@ -70,6 +85,8 @@ class mama:
   Type = _mama_Bound
   Config = _mama_Config
   ConfigDict = _mama_ConfigDict
+  @classmethod
+  def __class_getitem__(cls, item: Any) -> Any: ...
   fastlimit: ClassVar[float]
   slowlimit: ClassVar[float]
   def __new__(
